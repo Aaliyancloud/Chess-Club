@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
+import { motion } from 'motion/react';
 import {
   Puzzle,
   Lightbulb,
@@ -57,7 +58,6 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
     const expectedUci = activePuzzle.solutionUci[stepIdx];
     const playedUci = `${move.from}${move.to}${move.promotion || ''}`;
 
-    // Verify legal move first
     const game = new Chess(fen);
     let moveResult;
     try {
@@ -73,14 +73,12 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
       return false;
     }
 
-    // Correct player move!
     setFen(game.fen());
     setLastMove({ from: moveResult.from, to: moveResult.to });
     setStatus('playing');
 
     const nextIdx = stepIdx + 1;
     if (nextIdx >= activePuzzle.solutionUci.length) {
-      // Completed full puzzle!
       setStatus('solved');
       setShowSolution(true);
       chessAudio.success();
@@ -98,7 +96,6 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
       return true;
     }
 
-    // Auto-play forced opponent reply after brief natural pause
     chessAudio.move();
     setStepIdx(nextIdx);
     const replyUci = activePuzzle.solutionUci[nextIdx];
@@ -129,28 +126,26 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-            Daily Challenge & Tactical Practice
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#86664D]">
+            Daily Challenge · Tactical Practice
           </p>
-          <h1 className="font-display text-3xl font-extrabold text-slate-900">
-            Daily Puzzle & Mate Trainer
+          <h1 className="font-display text-3xl font-bold text-[#263C32] mt-0.5">
+            Daily Puzzle &amp; Mate Trainer
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#585D55]">
             Spot checkmates in 1, 2, or 3 moves plus forks, pins, skewers, and discovered checks.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="bg-white border border-slate-200 rounded-2xl px-4 py-2.5 flex items-center gap-4 shadow-2xs tabular-nums">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-orange-600">
-              <Flame className="w-4 h-4 fill-orange-500" />
-              <span>Streak: {member?.puzzleStreak ?? solvedIds.length}</span>
-            </div>
-            <span className="text-slate-300">|</span>
-            <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700">
-              <Trophy className="w-4 h-4" />
-              <span>Solved: {member?.puzzlesSolved ?? solvedIds.length}</span>
-            </div>
+        <div className="bg-[#FAF8F3] border border-[#D9D2C3] rounded-2xl px-4 py-2.5 flex items-center gap-4 shadow-2xs tabular-nums self-start md:self-auto">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#86664D]">
+            <Flame className="w-4 h-4 text-[#C6A56B]" />
+            <span>Streak: {member?.puzzleStreak ?? solvedIds.length}</span>
+          </div>
+          <span className="text-[#D9D2C3]">·</span>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#263C32]">
+            <Trophy className="w-4 h-4 text-[#C6A56B]" />
+            <span>Solved: {member?.puzzlesSolved ?? solvedIds.length}</span>
           </div>
         </div>
       </div>
@@ -158,17 +153,17 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
       {/* Main Puzzle Stage */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Interactive Puzzle Board */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-6 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-bold uppercase text-amber-600">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#86664D]">
                 {activePuzzle.id === 'puz-daily-featured' ? 'Featured Daily Puzzle' : activePuzzle.theme}
               </p>
-              <h2 className="font-display text-xl font-bold text-slate-900">
+              <h2 className="font-display text-xl font-bold text-[#263C32]">
                 {activePuzzle.title}
               </h2>
             </div>
-            <span className="text-xs font-bold capitalize px-3 py-1 rounded-xl bg-slate-100 text-slate-700">
+            <span className="text-xs font-mono font-bold capitalize text-[#263C32] tabular-nums shrink-0">
               {activePuzzle.difficulty} · +{activePuzzle.xpReward} XP
             </span>
           </div>
@@ -184,20 +179,29 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
 
           {/* Status Feedback */}
           {status === 'wrong' && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2">
+            <motion.div
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: [0, -5, 5, -3, 0] }}
+              transition={{ duration: 0.3 }}
+              className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center gap-2"
+            >
               <XCircle className="w-4 h-4 shrink-0" />
               Not the sharpest move! Try looking for checks or forcing captures.
-            </div>
+            </motion.div>
           )}
 
           {status === 'solved' && (
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 text-emerald-900 space-y-1.5">
-              <p className="font-display font-bold text-sm flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                Puzzle Solved! (+{activePuzzle.xpReward} XP)
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="p-4 rounded-2xl bg-[#263C32] text-[#F5F2EA] space-y-1.5"
+            >
+              <p className="font-display font-bold text-sm flex items-center gap-2 text-[#C6A56B]">
+                <CheckCircle2 className="w-5 h-5" />
+                Puzzle Solved (+{activePuzzle.xpReward} XP)
               </p>
-              <p className="text-xs leading-relaxed">{activePuzzle.explanation}</p>
-            </div>
+              <p className="text-xs text-[#EAE5D9] leading-relaxed">{activePuzzle.explanation}</p>
+            </motion.div>
           )}
 
           {/* Action Toolbar */}
@@ -205,54 +209,54 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
             <button
               type="button"
               onClick={() => setShowHint((h) => !h)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] text-[#263C32] text-xs font-bold border border-[#D9D2C3]"
             >
-              <Lightbulb className="w-4 h-4" /> {showHint ? 'Hide Hint' : 'Hint'}
+              <Lightbulb className="w-4 h-4 text-[#86664D]" /> {showHint ? 'Hide Hint' : 'Hint'}
             </button>
             <button
               type="button"
               onClick={() => setShowSolution((s) => !s)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5F2EA] hover:bg-[#EAE5D9] text-[#292D29] text-xs font-bold border border-[#D9D2C3]"
             >
-              {showSolution ? 'Hide Solution' : 'Reveal Explanation'}
+              {showSolution ? 'Hide Explanation' : 'Reveal Explanation'}
             </button>
             <button
               type="button"
               onClick={() => selectPuzzle(activePuzzle)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F5F2EA] hover:bg-[#EAE5D9] text-[#292D29] text-xs font-bold border border-[#D9D2C3]"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Retry
             </button>
             <button
               type="button"
               onClick={() => onAnalyzeFen(fen)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold ml-auto"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263C32] hover:bg-[#1A2B23] text-[#F5F2EA] text-xs font-bold sm:ml-auto"
             >
-              <Sparkles className="w-3.5 h-3.5" /> Ask AI Coach
+              <Sparkles className="w-3.5 h-3.5 text-[#C6A56B]" /> Ask AI Coach
             </button>
           </div>
 
           {showHint && (
-            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium">
+            <div className="p-3.5 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B]/60 text-xs text-[#263C32] font-medium">
               <strong>Hint:</strong> {activePuzzle.hint}
             </div>
           )}
 
           {showSolution && status !== 'solved' && (
-            <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950">
+            <div className="p-3.5 rounded-2xl bg-[#EAE5D9]/65 border border-[#D9D2C3] text-xs text-[#292D29]">
               <strong>Solution Idea:</strong> {activePuzzle.explanation}
             </div>
           )}
         </div>
 
         {/* Practice Puzzle Library & Filters */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div className="lg:col-span-6 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2">
-              <Puzzle className="w-5 h-5 text-blue-600" />
+            <h2 className="font-display font-bold text-xl text-[#263C32] flex items-center gap-2">
+              <Puzzle className="w-5 h-5 text-[#86664D]" />
               Practice Puzzle Library
             </h2>
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-mono font-semibold text-[#585D55] tabular-nums">
               {filteredPuzzles.length} puzzles
             </span>
           </div>
@@ -271,10 +275,10 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
                   key={cat.id}
                   type="button"
                   onClick={() => setCategoryFilter(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                     categoryFilter === cat.id
-                      ? 'bg-[#1E3A8A] text-white border-[#1E3A8A]'
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                      : 'bg-[#F5F2EA] text-[#585D55] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                   }`}
                 >
                   {cat.label}
@@ -287,10 +291,10 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
                   key={diff}
                   type="button"
                   onClick={() => setDifficultyFilter(diff)}
-                  className={`px-3 py-1 rounded-xl text-[11px] font-bold capitalize border ${
+                  className={`px-3 py-1 rounded-xl text-[11px] font-bold capitalize border transition-colors ${
                     difficultyFilter === diff
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : 'bg-white text-slate-600 border-slate-200'
+                      ? 'bg-[#C6A56B] text-[#1A2B23] border-[#C6A56B]'
+                      : 'bg-[#FAF8F3] text-[#585D55] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                   }`}
                 >
                   {diff === 'all' ? 'All Levels' : diff}
@@ -300,7 +304,7 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
           </div>
 
           {/* Puzzle Cards */}
-          <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto pr-1">
+          <div className="divide-y divide-[#D9D2C3]/60 max-h-[540px] overflow-y-auto pr-1">
             {filteredPuzzles.map((p) => {
               const isSelected = activePuzzle.id === p.id;
               const isSolved = solvedIds.includes(p.id);
@@ -310,22 +314,24 @@ export const PuzzlesPage: React.FC<PuzzlesPageProps> = ({ onAnalyzeFen }) => {
                   type="button"
                   onClick={() => selectPuzzle(p)}
                   className={`w-full text-left py-3.5 px-3 rounded-2xl transition-colors flex items-center justify-between gap-3 ${
-                    isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50'
+                    isSelected ? 'bg-[#EAE5D9]' : 'hover:bg-[#EAE5D9]/45'
                   }`}
                 >
                   <div>
-                    <p className="font-display font-bold text-sm text-slate-900">
+                    <p className="font-display font-bold text-sm text-[#263C32]">
                       {p.title}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#585D55] mt-0.5">
                       {p.theme} · <span className="capitalize">{p.difficulty}</span> · +{p.xpReward} XP
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    {isSolved && <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
+                    {isSolved && <CheckCircle2 className="w-5 h-5 text-[#263C32]" />}
                     <span
                       className={`px-3 py-1 rounded-xl text-xs font-bold ${
-                        isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+                        isSelected
+                          ? 'bg-[#263C32] text-[#F5F2EA]'
+                          : 'bg-[#F5F2EA] text-[#292D29] border border-[#D9D2C3]'
                       }`}
                     >
                       {isSelected ? 'Active' : 'Solve'}

@@ -76,7 +76,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
   const [tab, setTab] = useState<'computer' | 'multiplayer' | 'history'>('computer');
   const [boardView, setBoardView] = useState<'2d' | '3d'>('2d');
-  const [boardTheme, setBoardTheme] = useState<'cobalt' | 'emerald' | 'walnut'>('cobalt');
+  const [boardTheme, setBoardTheme] = useState<'cobalt' | 'emerald' | 'walnut'>('walnut');
   const [muted, setMuted] = useState(chessAudio.muted);
   const [flipped, setFlipped] = useState(false);
 
@@ -512,21 +512,24 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
       {/* Top Play Header & Mode Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-extrabold text-slate-900">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#86664D]">
+            Live 2D &amp; 3D Chess Matches
+          </p>
+          <h1 className="font-display text-3xl font-bold text-[#263C32] mt-0.5">
             Play Chess Arena
           </h1>
-          <p className="text-sm text-slate-600">
-            Switch seamlessly between 2D & 3D boards mid-game without losing your position.
+          <p className="text-sm text-[#585D55]">
+            Switch seamlessly between 2D &amp; 3D boards mid-game without losing your position.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="bg-white border border-slate-200 rounded-2xl p-1 flex items-center gap-1 shadow-2xs">
+          <div className="bg-[#FAF8F3] border border-[#D9D2C3] rounded-2xl p-1 flex flex-wrap items-center gap-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setTab('computer')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'computer' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+                tab === 'computer' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <Cpu className="w-4 h-4" /> vs Computer
@@ -535,7 +538,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               type="button"
               onClick={() => setTab('multiplayer')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'multiplayer' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+                tab === 'multiplayer' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <Users className="w-4 h-4" /> Club Multiplayer
@@ -544,7 +547,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               type="button"
               onClick={() => setTab('history')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
-                tab === 'history' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+                tab === 'history' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <History className="w-4 h-4" /> Match History
@@ -552,12 +555,12 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
           </div>
 
           {/* 2D / 3D Switcher */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-1 flex items-center gap-1 shadow-2xs">
+          <div className="bg-[#FAF8F3] border border-[#D9D2C3] rounded-2xl p-1 flex items-center gap-1 shadow-2xs">
             <button
               type="button"
               onClick={() => setBoardView('2d')}
-              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold ${
-                boardView === '2d' ? 'bg-amber-400 text-slate-950' : 'text-slate-600 hover:bg-slate-100'
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+                boardView === '2d' ? 'bg-[#C6A56B] text-[#1A2B23]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <Grid className="w-3.5 h-3.5" /> 2D
@@ -565,8 +568,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
             <button
               type="button"
               onClick={() => setBoardView('3d')}
-              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold ${
-                boardView === '3d' ? 'bg-amber-400 text-slate-950' : 'text-slate-600 hover:bg-slate-100'
+              className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold transition-colors ${
+                boardView === '3d' ? 'bg-[#C6A56B] text-[#1A2B23]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <Box className="w-3.5 h-3.5" /> 3D
@@ -579,18 +582,18 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
       {tab === 'computer' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Board Column */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+          <div className="lg:col-span-7 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-4 sm:p-6 space-y-4">
             {/* Top Opponent Bar */}
-            <div className="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+            <div className="flex items-center justify-between gap-3 bg-[#EAE5D9]/65 px-4 py-2.5 rounded-2xl border border-[#D9D2C3]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#1A2B23] text-[#C6A56B] flex items-center justify-center shrink-0">
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="font-display font-bold text-sm text-slate-900">
+                  <p className="font-display font-bold text-sm text-[#263C32]">
                     Stockfish 19 · {BOT_LEVELS[botLevelIdx].label}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#585D55]">
                     {compThinking ? 'Calculating reply...' : humanSide === 'w' ? 'Playing Black' : 'Playing White'}
                   </p>
                 </div>
@@ -598,8 +601,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               <div
                 className={`px-3.5 py-1.5 rounded-xl font-mono font-bold text-base tabular-nums ${
                   compGame.turn() !== humanSide && compStatus === 'active'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white border border-slate-200 text-slate-800'
+                    ? 'bg-[#263C32] text-[#F5F2EA]'
+                    : 'bg-[#FAF8F3] border border-[#D9D2C3] text-[#263C32]'
                 }`}
               >
                 {formatClock(compOrientation === 'w' ? compBlackMs : compWhiteMs)}
@@ -629,16 +632,16 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
             )}
 
             {/* Bottom Player Bar */}
-            <div className="flex items-center justify-between gap-3 bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+            <div className="flex items-center justify-between gap-3 bg-[#EAE5D9]/65 px-4 py-2.5 rounded-2xl border border-[#D9D2C3]">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-600 text-white font-display font-bold flex items-center justify-center text-sm">
+                <div className="w-9 h-9 rounded-xl bg-[#C6A56B] text-[#1A2B23] font-display font-bold flex items-center justify-center text-sm shrink-0">
                   {(member?.displayName || 'You')[0].toUpperCase()}
                 </div>
                 <div>
-                  <p className="font-display font-bold text-sm text-slate-900">
+                  <p className="font-display font-bold text-sm text-[#263C32]">
                     {member?.displayName || 'Club Challenger'}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#585D55]">
                     {humanSide === 'w' ? 'Playing White' : 'Playing Black'} · {effectiveTimeControl.label}
                   </p>
                 </div>
@@ -646,8 +649,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               <div
                 className={`px-3.5 py-1.5 rounded-xl font-mono font-bold text-base tabular-nums ${
                   compGame.turn() === humanSide && compStatus === 'active'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-white border border-slate-200 text-slate-800'
+                    ? 'bg-[#263C32] text-[#F5F2EA]'
+                    : 'bg-[#FAF8F3] border border-[#D9D2C3] text-[#263C32]'
                 }`}
               >
                 {formatClock(compOrientation === 'w' ? compWhiteMs : compBlackMs)}
@@ -656,12 +659,12 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
             {/* Result Banner */}
             {compStatus === 'finished' && (
-              <div className="rounded-2xl bg-amber-50 border border-amber-300 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="rounded-2xl bg-[#EAE5D9] border border-[#C6A56B] p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <div>
-                  <p className="font-display font-bold text-slate-900 text-lg">
+                  <p className="font-display font-bold text-[#263C32] text-lg">
                     Game Over: {compResult} ({compReason})
                   </p>
-                  <p className="text-xs text-slate-700">
+                  <p className="text-xs text-[#585D55]">
                     Review the final position with AI Coach or start a fresh rematch.
                   </p>
                 </div>
@@ -669,14 +672,14 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                   <button
                     type="button"
                     onClick={() => onAnalyzeFen(compGame.fen())}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold hover:bg-[#1A2B23]"
                   >
-                    <Sparkles className="w-3.5 h-3.5" /> Analyze in AI Coach
+                    <Sparkles className="w-3.5 h-3.5 text-[#C6A56B]" /> Analyze in AI Coach
                   </button>
                   <button
                     type="button"
                     onClick={() => startNewComputerGame()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C6A56B] text-[#1A2B23] text-xs font-bold hover:bg-[#D1B37D]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> New Game
                   </button>
@@ -688,17 +691,17 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
           {/* Controls & Moves Column */}
           <div className="lg:col-span-5 space-y-5">
             {/* Setup Controls */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-5 space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-display font-bold text-lg text-slate-900">
-                  Engine & Time Settings
+                <h2 className="font-display font-bold text-lg text-[#263C32]">
+                  Engine &amp; Time Settings
                 </h2>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setFlipped((f) => !f)}
                     title="Flip Board"
-                    className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    className="p-2 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] text-[#263C32]"
                   >
                     <FlipVertical2 className="w-4 h-4" />
                   </button>
@@ -706,7 +709,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                     type="button"
                     onClick={toggleAudio}
                     title={muted ? 'Unmute Audio' : 'Mute Audio'}
-                    className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700"
+                    className="p-2 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] text-[#263C32]"
                   >
                     {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                   </button>
@@ -714,7 +717,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#585D55] uppercase tracking-wider mb-1.5">
                   Stockfish Difficulty
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -725,8 +728,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                       onClick={() => setBotLevelIdx(idx)}
                       className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
                         botLevelIdx === idx
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                          : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                       }`}
                     >
                       {lvl.label}
@@ -736,7 +739,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#585D55] uppercase tracking-wider mb-1.5">
                   Play As
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -745,10 +748,10 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                       key={side}
                       type="button"
                       onClick={() => setPlayerColorPref(side)}
-                      className={`py-2 rounded-xl text-xs font-bold border ${
+                      className={`py-2 rounded-xl text-xs font-bold border transition-colors ${
                         playerColorPref === side
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                          : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                       }`}
                     >
                       {side === 'w' ? 'White' : side === 'b' ? 'Black' : 'Random'}
@@ -758,7 +761,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-[#585D55] uppercase tracking-wider mb-1.5">
                   Time Control
                 </label>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -770,10 +773,10 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                         setIsCustomTc(false);
                         setSelectedTc(tc);
                       }}
-                      className={`px-2 py-1.5 rounded-xl text-[11px] font-bold border ${
+                      className={`px-2 py-1.5 rounded-xl text-[11px] font-bold border transition-colors ${
                         !isCustomTc && selectedTc.label === tc.label
-                          ? 'bg-teal-600 text-white border-teal-600'
-                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                          ? 'bg-[#86664D] text-[#F5F2EA] border-[#86664D]'
+                          : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                       }`}
                     >
                       {tc.label}
@@ -785,45 +788,45 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                   onClick={() => setIsCustomTc((c) => !c)}
                   className={`mt-2 w-full py-1.5 rounded-xl text-xs font-bold border ${
                     isCustomTc
-                      ? 'bg-teal-600 text-white border-teal-600'
-                      : 'bg-slate-50 text-slate-700 border-slate-200'
+                      ? 'bg-[#86664D] text-[#F5F2EA] border-[#86664D]'
+                      : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3]'
                   }`}
                 >
                   Custom Time (Initial / Increment / Delay)
                 </button>
                 {isCustomTc && (
-                  <div className="mt-2 grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                  <div className="mt-2 grid grid-cols-3 gap-2 bg-[#EAE5D9]/65 p-2.5 rounded-xl border border-[#D9D2C3]">
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500">Min</label>
+                      <label className="block text-[10px] font-semibold text-[#585D55]">Min</label>
                       <input
                         type="number"
                         min={1}
                         max={120}
                         value={customMin}
                         onChange={(e) => setCustomMin(Number(e.target.value) || 1)}
-                        className="w-full px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white"
+                        className="w-full px-2 py-1 rounded-lg border border-[#D9D2C3] text-xs bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500">Inc (s)</label>
+                      <label className="block text-[10px] font-semibold text-[#585D55]">Inc (s)</label>
                       <input
                         type="number"
                         min={0}
                         max={60}
                         value={customInc}
                         onChange={(e) => setCustomInc(Number(e.target.value) || 0)}
-                        className="w-full px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white"
+                        className="w-full px-2 py-1 rounded-lg border border-[#D9D2C3] text-xs bg-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-semibold text-slate-500">Delay (s)</label>
+                      <label className="block text-[10px] font-semibold text-[#585D55]">Delay (s)</label>
                       <input
                         type="number"
                         min={0}
                         max={30}
                         value={customDelay}
                         onChange={(e) => setCustomDelay(Number(e.target.value) || 0)}
-                        className="w-full px-2 py-1 rounded-lg border border-slate-300 text-xs bg-white"
+                        className="w-full px-2 py-1 rounded-lg border border-[#D9D2C3] text-xs bg-white"
                       />
                     </div>
                   </div>
@@ -832,20 +835,20 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
               {boardView === '2d' && (
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-xs font-bold text-slate-600">2D Board Theme</span>
+                  <span className="text-xs font-bold text-[#585D55]">2D Board Theme</span>
                   <div className="flex items-center gap-1.5">
-                    {(['cobalt', 'emerald', 'walnut'] as const).map((t) => (
+                    {(['walnut', 'emerald', 'cobalt'] as const).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setBoardTheme(t)}
                         className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize border ${
                           boardTheme === t
-                            ? 'bg-slate-900 text-white border-slate-900'
-                            : 'bg-slate-50 text-slate-700 border-slate-200'
+                            ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                            : 'bg-[#F5F2EA] text-[#585D55] border-[#D9D2C3]'
                         }`}
                       >
-                        {t}
+                        {t === 'emerald' ? 'Forest' : t === 'cobalt' ? 'Slate' : 'Walnut'}
                       </button>
                     ))}
                   </div>
@@ -856,7 +859,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                 <button
                   type="button"
                   onClick={() => startNewComputerGame()}
-                  className="btn-tactile flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm shadow-[0_3px_0_#047857]"
+                  className="btn-tactile flex-1 py-2.5 rounded-2xl bg-[#C6A56B] hover:bg-[#D1B37D] text-[#1A2B23] font-display font-bold text-sm shadow-[0_3px_0_#86664D]"
                 >
                   Start / Restart Match
                 </button>
@@ -879,28 +882,28 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
             </div>
 
             {/* Moves Notation Card */}
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
+            <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-5">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-display font-bold text-sm text-slate-900">Move List</h3>
+                <h3 className="font-display font-bold text-sm text-[#263C32]">Move List</h3>
                 <button
                   type="button"
                   onClick={() => onAnalyzeFen(compGame.fen())}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#86664D] hover:text-[#263C32] hover:underline"
                 >
                   <Sparkles className="w-3.5 h-3.5" /> Analyze Current Board
                 </button>
               </div>
               {compMoves.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-[#585D55] py-4 text-center">
                   Make your first move on the board to begin recording algebraic notation.
                 </p>
               ) : (
-                <div className="max-h-56 overflow-y-auto grid grid-cols-1 divide-y divide-slate-100 text-xs font-mono">
+                <div className="max-h-56 overflow-y-auto grid grid-cols-1 divide-y divide-[#D9D2C3]/60 text-xs font-mono">
                   {renderMovePairs(compMoves).map((pair) => (
                     <div key={pair.num} className="grid grid-cols-12 py-1.5 px-2 tabular-nums">
-                      <span className="col-span-2 text-slate-400">{pair.num}.</span>
-                      <span className="col-span-5 font-semibold text-slate-900">{pair.w}</span>
-                      <span className="col-span-5 font-semibold text-slate-700">{pair.b || ''}</span>
+                      <span className="col-span-2 text-[#585D55]">{pair.num}.</span>
+                      <span className="col-span-5 font-semibold text-[#263C32]">{pair.w}</span>
+                      <span className="col-span-5 font-semibold text-[#86664D]">{pair.b || ''}</span>
                     </div>
                   ))}
                 </div>
@@ -914,20 +917,20 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
       {tab === 'multiplayer' && (
         <div>
           {!isApproved ? (
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 text-center max-w-xl mx-auto space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
+            <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-8 text-center max-w-xl mx-auto space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#EAE5D9] text-[#263C32] flex items-center justify-center mx-auto">
                 <Lock className="w-7 h-7" />
               </div>
-              <h2 className="font-display text-2xl font-bold text-slate-900">
+              <h2 className="font-display text-2xl font-bold text-[#263C32]">
                 Approved Club Membership Required
               </h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <p className="text-sm text-[#585D55] leading-relaxed">
                 Live multiplayer matches, private student rooms, and Glicko-2 rated games are reserved for verified IBA Public School Sukkur Chess Club members. Visitors can play Stockfish 19 unlimitedly in the <strong>vs Computer</strong> tab!
               </p>
               <button
                 type="button"
                 onClick={onOpenAuthModal}
-                className="btn-tactile px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-display font-bold text-sm shadow-[0_3px_0_#1E40AF]"
+                className="btn-tactile px-6 py-3 rounded-2xl bg-[#263C32] hover:bg-[#1A2B23] text-[#F5F2EA] font-display font-bold text-sm shadow-[0_3px_0_#13201A]"
               >
                 Sign In / Check Membership Status
               </button>
@@ -950,11 +953,11 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               {/* Active Room Match View */}
               {activeRoom ? (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                  <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+                  <div className="lg:col-span-7 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-4 sm:p-6 space-y-4">
                     {/* Room Header */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white px-4 py-3 rounded-2xl">
+                    <div className="flex flex-wrap items-center justify-between gap-2 bg-[#263C32] text-[#F5F2EA] px-4 py-3 rounded-2xl">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#C6A56B]">
                           Room {activeRoom.roomCode} · {activeRoom.timeControl.label} · {activeRoom.rated ? 'Rated' : 'Casual'}
                         </p>
                         <p className="font-display font-bold text-sm">
@@ -973,15 +976,15 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             setCopiedCode(true);
                             setTimeout(() => setCopiedCode(false), 1800);
                           }}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1A2B23] hover:bg-[#13201A] text-xs font-bold border border-[#9EAA91]/30"
                         >
-                          {copiedCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copiedCode ? <Check className="w-3.5 h-3.5 text-[#C6A56B]" /> : <Copy className="w-3.5 h-3.5" />}
                           {copiedCode ? 'Copied' : activeRoom.roomCode}
                         </button>
                         <button
                           type="button"
                           onClick={() => setFlipped((f) => !f)}
-                          className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25"
+                          className="p-1.5 rounded-xl bg-[#1A2B23] hover:bg-[#13201A]"
                           title="Flip Board"
                         >
                           <FlipVertical2 className="w-4 h-4" />
@@ -989,7 +992,6 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                       </div>
                     </div>
 
-                    {/* Top Player Bar */}
                     {(() => {
                       const topPlayer = mpOrientation === 'w' ? activeRoom.black : activeRoom.white;
                       const topTime = mpOrientation === 'w' ? mpBlackMs : mpWhiteMs;
@@ -1005,18 +1007,18 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
                       return (
                         <>
-                          <div className="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+                          <div className="flex items-center justify-between bg-[#EAE5D9]/65 px-4 py-2.5 rounded-2xl border border-[#D9D2C3]">
                             <div>
-                              <p className="font-display font-bold text-sm text-slate-900">
+                              <p className="font-display font-bold text-sm text-[#263C32]">
                                 {topPlayer ? `${topPlayer.displayName} (${Math.round(topPlayer.elo)})` : 'Waiting for student...'}
                               </p>
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-[#585D55]">
                                 {topPlayer ? topPlayer.grade : 'Share room code to invite'}
                               </p>
                             </div>
                             <span
                               className={`px-3.5 py-1.5 rounded-xl font-mono font-bold text-base tabular-nums ${
-                                topIsTurn ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-800'
+                                topIsTurn ? 'bg-[#263C32] text-[#F5F2EA]' : 'bg-[#FAF8F3] border border-[#D9D2C3] text-[#263C32]'
                               }`}
                             >
                               {formatClock(topTime)}
@@ -1058,16 +1060,16 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             />
                           )}
 
-                          <div className="flex items-center justify-between bg-slate-50 px-4 py-2.5 rounded-2xl border border-slate-200">
+                          <div className="flex items-center justify-between bg-[#EAE5D9]/65 px-4 py-2.5 rounded-2xl border border-[#D9D2C3]">
                             <div>
-                              <p className="font-display font-bold text-sm text-slate-900">
+                              <p className="font-display font-bold text-sm text-[#263C32]">
                                 {bottomPlayer ? `${bottomPlayer.displayName} (${Math.round(bottomPlayer.elo)})` : 'Waiting...'}
                               </p>
-                              <p className="text-xs text-slate-500">{bottomPlayer?.grade || ''}</p>
+                              <p className="text-xs text-[#585D55]">{bottomPlayer?.grade || ''}</p>
                             </div>
                             <span
                               className={`px-3.5 py-1.5 rounded-xl font-mono font-bold text-base tabular-nums ${
-                                bottomIsTurn ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-800'
+                                bottomIsTurn ? 'bg-[#263C32] text-[#F5F2EA]' : 'bg-[#FAF8F3] border border-[#D9D2C3] text-[#263C32]'
                               }`}
                             >
                               {formatClock(bottomTime)}
@@ -1080,30 +1082,29 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
                   {/* Live Controls & Moves */}
                   <div className="lg:col-span-5 space-y-4">
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 space-y-4">
-                      <h3 className="font-display font-bold text-lg text-slate-900">Match Controls</h3>
+                    <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-5 space-y-4">
+                      <h3 className="font-display font-bold text-lg text-[#263C32]">Match Controls</h3>
 
-                      {/* Incoming Draw Offer */}
                       {activeRoom.status === 'active' &&
                         activeRoom.drawOfferedBy &&
                         mpSide &&
                         activeRoom.drawOfferedBy !== mpSide && (
-                          <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2">
-                            <p className="text-xs font-bold text-amber-950">
+                          <div className="p-3.5 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B] space-y-2">
+                            <p className="text-xs font-bold text-[#263C32]">
                               Your opponent offered a draw.
                             </p>
                             <div className="flex gap-2">
                               <button
                                 type="button"
                                 onClick={() => sendWs({ type: 'accept_draw', roomCode: activeRoom.roomCode })}
-                                className="flex-1 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                                className="flex-1 py-1.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold"
                               >
                                 Accept Draw
                               </button>
                               <button
                                 type="button"
                                 onClick={() => sendWs({ type: 'decline_draw', roomCode: activeRoom.roomCode })}
-                                className="flex-1 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold"
+                                className="flex-1 py-1.5 rounded-xl bg-white border border-[#D9D2C3] text-[#292D29] text-xs font-bold"
                               >
                                 Decline
                               </button>
@@ -1117,7 +1118,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             type="button"
                             onClick={() => sendWs({ type: 'offer_draw', roomCode: activeRoom.roomCode })}
                             disabled={activeRoom.drawOfferedBy === mpSide}
-                            className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-800 text-xs font-bold inline-flex items-center justify-center gap-1.5"
+                            className="py-2.5 px-3 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] disabled:opacity-50 text-[#263C32] text-xs font-bold inline-flex items-center justify-center gap-1.5"
                           >
                             <Handshake className="w-4 h-4" />
                             {activeRoom.drawOfferedBy === mpSide ? 'Draw Offered' : 'Offer Draw'}
@@ -1134,12 +1135,12 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
                       {activeRoom.status === 'finished' && (
                         <div className="space-y-3">
-                          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                            <p className="font-display font-bold text-slate-900">
+                          <div className="p-4 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B]">
+                            <p className="font-display font-bold text-[#263C32]">
                               Result: {activeRoom.result} · {activeRoom.reason}
                             </p>
                             {activeRoom.ratingDeltas && mpSide && (
-                              <p className="text-xs text-emerald-800 mt-1 font-semibold tabular-nums">
+                              <p className="text-xs text-[#86664D] mt-1 font-semibold tabular-nums">
                                 Glicko-2 Rating Change:{' '}
                                 {mpSide === 'w'
                                   ? `${activeRoom.ratingDeltas.white?.newRating} (${
@@ -1155,7 +1156,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             <button
                               type="button"
                               onClick={() => sendWs({ type: 'request_rematch', roomCode: activeRoom.roomCode })}
-                              className="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                              className="py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold hover:bg-[#1A2B23]"
                             >
                               {activeRoom.rematchRequestedBy.includes(member?.uid || '')
                                 ? 'Waiting Rematch...'
@@ -1164,7 +1165,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             <button
                               type="button"
                               onClick={() => onAnalyzeFen(activeRoom.fen)}
-                              className="py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300"
+                              className="py-2.5 rounded-xl bg-[#C6A56B] text-[#1A2B23] text-xs font-bold hover:bg-[#D1B37D]"
                             >
                               AI Coach Review
                             </button>
@@ -1175,26 +1176,26 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                       <button
                         type="button"
                         onClick={() => setActiveRoom(null)}
-                        className="w-full py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                        className="w-full py-2 rounded-xl border border-[#D9D2C3] text-xs font-semibold text-[#585D55] hover:bg-[#EAE5D9]"
                       >
                         Back to Club Lobby
                       </button>
                     </div>
 
                     {/* Live Moves */}
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5">
-                      <h3 className="font-display font-bold text-sm text-slate-900 mb-3">
+                    <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-5">
+                      <h3 className="font-display font-bold text-sm text-[#263C32] mb-3">
                         Game Notation
                       </h3>
                       {activeRoom.moves.length === 0 ? (
-                        <p className="text-xs text-slate-500">Moves appear here live as both players play.</p>
+                        <p className="text-xs text-[#585D55]">Moves appear here live as both players play.</p>
                       ) : (
-                        <div className="max-h-56 overflow-y-auto divide-y divide-slate-100 text-xs font-mono">
+                        <div className="max-h-56 overflow-y-auto divide-y divide-[#D9D2C3]/60 text-xs font-mono">
                           {renderMovePairs(activeRoom.moves).map((pair) => (
                             <div key={pair.num} className="grid grid-cols-12 py-1.5 px-2 tabular-nums">
-                              <span className="col-span-2 text-slate-400">{pair.num}.</span>
-                              <span className="col-span-5 font-semibold text-slate-900">{pair.w}</span>
-                              <span className="col-span-5 font-semibold text-slate-700">{pair.b || ''}</span>
+                              <span className="col-span-2 text-[#585D55]">{pair.num}.</span>
+                              <span className="col-span-5 font-semibold text-[#263C32]">{pair.w}</span>
+                              <span className="col-span-5 font-semibold text-[#86664D]">{pair.b || ''}</span>
                             </div>
                           ))}
                         </div>
@@ -1206,14 +1207,14 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                 /* Multiplayer Lobby */
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                   {/* Create or Join Room */}
-                  <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
+                  <div className="lg:col-span-5 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-5">
                     <div className="flex items-center justify-between">
-                      <h2 className="font-display font-bold text-xl text-slate-900">
+                      <h2 className="font-display font-bold text-xl text-[#263C32]">
                         Create Match Room
                       </h2>
                       <span
                         className={`text-xs font-bold px-2.5 py-1 rounded-xl ${
-                          wsConnected ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                          wsConnected ? 'bg-[#EAE5D9] text-[#263C32]' : 'bg-[#EAE5D9] text-[#86664D]'
                         }`}
                       >
                         {wsConnected ? 'Lobby Connected' : 'Connecting...'}
@@ -1221,7 +1222,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-slate-600 uppercase mb-1.5">
+                      <label className="block text-xs font-bold text-[#585D55] uppercase mb-1.5">
                         Time Control
                       </label>
                       <div className="grid grid-cols-3 gap-1.5">
@@ -1235,8 +1236,8 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                             }}
                             className={`px-2 py-1.5 rounded-xl text-[11px] font-bold border ${
                               !isCustomTc && selectedTc.label === tc.label
-                                ? 'bg-blue-600 text-white border-blue-600'
-                                : 'bg-slate-50 text-slate-700 border-slate-200'
+                                ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                                : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3]'
                             }`}
                           >
                             {tc.label}
@@ -1247,26 +1248,26 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                        <label className="block text-xs font-bold text-[#585D55] uppercase mb-1">
                           Room Visibility
                         </label>
                         <select
                           value={roomVisibility}
                           onChange={(e) => setRoomVisibility(e.target.value as 'open' | 'private')}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs font-semibold bg-white"
                         >
                           <option value="open">Open Club Lobby</option>
                           <option value="private">Private Room Code</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                        <label className="block text-xs font-bold text-[#585D55] uppercase mb-1">
                           Match Scoring
                         </label>
                         <select
                           value={roomRated ? 'rated' : 'casual'}
                           onChange={(e) => setRoomRated(e.target.value === 'rated')}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs font-semibold bg-white"
                         >
                           <option value="rated">Rated (Glicko-2)</option>
                           <option value="casual">Casual Friendly</option>
@@ -1286,13 +1287,13 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                           preferredColor: 'random',
                         })
                       }
-                      className="btn-tactile w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-display font-bold text-sm shadow-[0_3px_0_#047857]"
+                      className="btn-tactile w-full py-3 rounded-2xl bg-[#C6A56B] hover:bg-[#D1B37D] disabled:opacity-50 text-[#1A2B23] font-display font-bold text-sm shadow-[0_3px_0_#86664D]"
                     >
                       Create {roomVisibility === 'private' ? 'Private Room' : 'Open Challenge'}
                     </button>
 
-                    <div className="border-t border-slate-200 pt-4 space-y-2">
-                      <label className="block text-xs font-bold text-slate-600 uppercase">
+                    <div className="border-t border-[#D9D2C3] pt-4 space-y-2">
+                      <label className="block text-xs font-bold text-[#585D55] uppercase">
                         Join Private Room by Code
                       </label>
                       <div className="flex gap-2">
@@ -1301,13 +1302,13 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                           value={joinCode}
                           onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
                           placeholder="e.g. IBA-7X9K"
-                          className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase"
+                          className="flex-1 px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm font-mono uppercase"
                         />
                         <button
                           type="button"
                           disabled={!wsConnected || !joinCode.trim()}
                           onClick={() => sendWs({ type: 'join_room', roomCode: joinCode.trim() })}
-                          className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 disabled:opacity-50"
+                          className="px-4 py-2 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold hover:bg-[#1A2B23] disabled:opacity-50"
                         >
                           Join
                         </button>
@@ -1317,31 +1318,31 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
                   {/* Open Rooms & Online Club Students */}
                   <div className="lg:col-span-7 space-y-6">
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                      <h3 className="font-display font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
-                        <Swords className="w-5 h-5 text-blue-600" />
+                    <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6">
+                      <h3 className="font-display font-bold text-lg text-[#263C32] mb-3 flex items-center gap-2">
+                        <Swords className="w-5 h-5 text-[#86664D]" />
                         Open Club Challenges
                       </h3>
                       {openRooms.length === 0 ? (
-                        <div className="rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center text-xs text-slate-500">
+                        <div className="rounded-2xl bg-[#EAE5D9]/55 border border-[#D9D2C3] p-6 text-center text-xs text-[#585D55]">
                           No open challenges right now. Create one on the left or challenge an online classmate below!
                         </div>
                       ) : (
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-[#D9D2C3]/60">
                           {openRooms.map((rm) => (
                             <div key={rm.roomCode} className="py-3 flex items-center justify-between gap-3">
                               <div>
-                                <p className="font-semibold text-sm text-slate-900">
-                                  {rm.hostName} <span className="text-slate-500 font-mono">({Math.round(rm.hostElo)})</span>
+                                <p className="font-semibold text-sm text-[#263C32]">
+                                  {rm.hostName} <span className="text-[#86664D] font-mono">({Math.round(rm.hostElo)})</span>
                                 </p>
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-[#585D55]">
                                   {rm.timeControl.label} · {rm.rated ? 'Rated' : 'Casual'} · Code {rm.roomCode}
                                 </p>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => sendWs({ type: 'join_room', roomCode: rm.roomCode })}
-                                className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700"
+                                className="px-4 py-2 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold hover:bg-[#1A2B23]"
                               >
                                 Accept Match
                               </button>
@@ -1351,27 +1352,27 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                       )}
                     </div>
 
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
-                      <h3 className="font-display font-bold text-lg text-slate-900 mb-3 flex items-center gap-2">
-                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                    <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6">
+                      <h3 className="font-display font-bold text-lg text-[#263C32] mb-3 flex items-center gap-2">
+                        <ShieldCheck className="w-5 h-5 text-[#86664D]" />
                         Online Club Students ({onlinePlayers.length})
                       </h3>
                       {onlinePlayers.filter((p) => p.uid !== member?.uid).length === 0 ? (
-                        <p className="text-xs text-slate-500 bg-slate-50 rounded-2xl p-5 text-center border border-slate-200">
+                        <p className="text-xs text-[#585D55] bg-[#EAE5D9]/55 rounded-2xl p-5 text-center border border-[#D9D2C3]">
                           Other approved club students currently online will appear here for instant 1-click challenges (no rating limits!).
                         </p>
                       ) : (
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-[#D9D2C3]/60">
                           {onlinePlayers
                             .filter((p) => p.uid !== member?.uid)
                             .map((player) => (
                               <div key={player.uid} className="py-3 flex items-center justify-between gap-3">
                                 <div>
-                                  <p className="font-semibold text-sm text-slate-900">
+                                  <p className="font-semibold text-sm text-[#263C32]">
                                     {player.displayName}{' '}
-                                    <span className="text-xs font-mono text-blue-700">({Math.round(player.elo)})</span>
+                                    <span className="text-xs font-mono text-[#86664D]">({Math.round(player.elo)})</span>
                                   </p>
-                                  <p className="text-xs text-slate-500">{player.grade} · Online now</p>
+                                  <p className="text-xs text-[#585D55]">{player.grade} · Online now</p>
                                 </div>
                                 <button
                                   type="button"
@@ -1383,7 +1384,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
                                       rated: roomRated,
                                     })
                                   }
-                                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold"
+                                  className="px-4 py-2 rounded-xl bg-[#C6A56B] hover:bg-[#D1B37D] text-[#1A2B23] text-xs font-bold"
                                 >
                                   Challenge
                                 </button>
@@ -1402,13 +1403,13 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
 
       {/* MATCH HISTORY */}
       {tab === 'history' && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
+        <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-display text-xl font-bold text-slate-900">
+              <h2 className="font-display text-xl font-bold text-[#263C32]">
                 Your Recorded Club Matches
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#585D55]">
                 Review results or send any final position straight to the AI Chess Coach.
               </p>
             </div>
@@ -1416,7 +1417,7 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
               <button
                 type="button"
                 onClick={loadMatchHistory}
-                className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700"
+                className="px-3.5 py-2 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] text-xs font-bold text-[#263C32]"
               >
                 Refresh
               </button>
@@ -1424,34 +1425,34 @@ export const PlayPage: React.FC<PlayPageProps> = ({ onAnalyzeFen, onOpenAuthModa
           </div>
 
           {!isApproved ? (
-            <div className="p-8 text-center text-sm text-slate-600">
+            <div className="p-8 text-center text-sm text-[#585D55]">
               Sign in with an approved club account to save and browse your match archive.
             </div>
           ) : historyLoading ? (
-            <div className="p-8 text-center text-sm text-slate-500">Loading match archive...</div>
+            <div className="p-8 text-center text-sm text-[#585D55]">Loading match archive...</div>
           ) : matchHistory.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">
+            <div className="p-8 text-center text-sm text-[#585D55] bg-[#EAE5D9]/55 rounded-2xl border border-[#D9D2C3]">
               No completed matches recorded yet. Finish a match vs Stockfish or a classmate to log it here!
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#D9D2C3]/60">
               {matchHistory.map((g) => (
                 <div key={g.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="font-display font-bold text-sm text-slate-900">
+                    <p className="font-display font-bold text-sm text-[#263C32]">
                       {g.whiteName} vs {g.blackName} ·{' '}
-                      <span className="text-blue-700">{g.result}</span>
+                      <span className="text-[#86664D] font-mono">{g.result}</span>
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#585D55] mt-0.5">
                       {g.reason} · {g.timeControl} · {g.movesCount} plies · {g.mode.toUpperCase()}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onAnalyzeFen(g.finalFen)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold self-start sm:self-auto"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#EAE5D9] hover:bg-[#DFD8C8] text-[#263C32] text-xs font-bold self-start sm:self-auto"
                   >
-                    <Sparkles className="w-3.5 h-3.5" /> Analyze in AI Coach
+                    <Sparkles className="w-3.5 h-3.5 text-[#86664D]" /> Analyze in AI Coach
                   </button>
                 </div>
               ))}

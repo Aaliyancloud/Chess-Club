@@ -9,10 +9,10 @@ interface PieceIconProps {
 
 export const ChessPieceSvg: React.FC<PieceIconProps> = ({ type, color, className = 'w-full h-full' }) => {
   const isWhite = color === 'w';
-  const fill = isWhite ? '#FFFDF7' : '#1E293B';
-  const stroke = isWhite ? '#1E293B' : '#0F172A';
-  const accent = isWhite ? '#CBD5E1' : '#94A3B8';
-  const innerStroke = isWhite ? '#334155' : '#E2E8F0';
+  const fill = isWhite ? '#FAF6EE' : '#252927';
+  const stroke = isWhite ? '#292D29' : '#181B18';
+  const accent = isWhite ? '#C6A56B' : '#9EAA91';
+  const innerStroke = isWhite ? '#585D55' : '#EAE5D9';
 
   return (
     <svg viewBox="0 0 45 45" className={className} aria-hidden="true">

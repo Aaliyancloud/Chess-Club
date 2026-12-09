@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Chess } from 'chess.js';
+import { motion } from 'motion/react';
 import {
   GraduationCap,
   BookOpen,
@@ -8,10 +9,10 @@ import {
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
-  Sparkles,
   RotateCcw,
   Star,
   UserCheck,
+  Crown,
 } from 'lucide-react';
 import {
   collection,
@@ -29,6 +30,7 @@ import { ACADEMY_LESSONS, AcademyLesson } from '../data/lessons';
 import { CHESS_OPENINGS, ChessOpening } from '../data/openings';
 import { MASTER_CLASSES, MasterClassProfile } from '../data/masterClasses';
 import { Board2D } from '../components/chess/Board2D';
+import { PieceMasteryShowcase } from '../components/home/PieceMasteryShowcase';
 import { HomeworkRecord, HomeworkSubmissionRecord, MemberPublicProfile } from '../types/club';
 import { chessAudio } from '../utils/chessAudio';
 
@@ -39,7 +41,7 @@ interface LearnPageProps {
 export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
   const { member, isApproved, isCoach, updateProgress } = useAuth();
 
-  const [subTab, setSubTab] = useState<'academy' | 'openings' | 'masters' | 'homework'>('academy');
+  const [subTab, setSubTab] = useState<'academy' | 'pieces' | 'openings' | 'masters' | 'homework'>('academy');
 
   // -------------------- ACADEMY LESSON RUNNER STATE --------------------
   const [selectedLevel, setSelectedLevel] = useState<'All' | 'Beginner' | 'Intermediate' | 'Advanced'>('All');
@@ -129,7 +131,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
     }
   };
 
-  // Opening replay position
   const openingBoardData = useMemo(() => {
     const chess = new Chess();
     let lastMove: { from: string; to: string } | null = null;
@@ -169,7 +170,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
     return false;
   };
 
-  // Master Class game replay
   const masterBoardData = useMemo(() => {
     const chess = new Chess();
     let lastMove: { from: string; to: string } | null = null;
@@ -180,7 +180,6 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
     return { fen: chess.fen(), lastMove };
   }, [activeMaster, masterPly]);
 
-  // Load coaches & homework when entering homework sub-tab
   useEffect(() => {
     if (subTab !== 'homework') return;
     const load = async () => {
@@ -193,7 +192,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         const cSnap = await getDocs(qCoaches);
         setCoaches(cSnap.docs.map((d) => d.data() as MemberPublicProfile));
       } catch {
-        // ignore if empty
+        // ignore
       }
 
       if (isApproved && member) {
@@ -258,23 +257,23 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header Banner */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#0F766E] via-[#0D9488] to-[#2563EB] text-white p-6 sm:p-8 shadow-md">
+      <div className="relative rounded-3xl overflow-hidden bg-[#263C32] text-[#F5F2EA] p-6 sm:p-8 shadow-md border border-[#1A2B23]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C6A56B]">
               IBA Chess Academy · Interactive Curriculum
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold mt-1">
               Learn Chess Step by Step
             </h1>
-            <p className="text-sm sm:text-base text-teal-50 mt-1.5">
-              Follow the 24-unit guided path, explore classic openings, study world champion styles, and complete assignments from club coaches.
+            <p className="text-sm sm:text-base text-[#EAE5D9] mt-1.5">
+              Follow the 24-unit guided path, explore the 3D Six-Piece Studio, study classic openings &amp; world champion legends, and complete club assignments.
             </p>
           </div>
           {isApproved && member && (
-            <div className="bg-white/15 backdrop-blur-xs border border-white/25 rounded-2xl px-5 py-3 text-center shrink-0 tabular-nums">
-              <p className="text-xs text-teal-100 font-semibold">Lessons Completed</p>
-              <p className="font-display text-2xl font-extrabold text-white">
+            <div className="bg-[#1A2B23] border border-[#C6A56B]/35 rounded-2xl px-5 py-3 text-center shrink-0 tabular-nums">
+              <p className="text-xs text-[#EAE5D9] font-semibold">Lessons Completed</p>
+              <p className="font-display text-2xl font-bold text-[#C6A56B]">
                 {completedLessons.size} / {ACADEMY_LESSONS.length}
               </p>
             </div>
@@ -282,25 +281,34 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         </div>
       </div>
 
-      {/* Sub-Tabs inside Learn (Videos/Master Classes & Coaches stay inside Learn) */}
-      <div className="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-2xs w-fit">
+      {/* Sub-Tabs */}
+      <div className="flex flex-wrap items-center gap-1.5 bg-[#FAF8F3] border border-[#D9D2C3] rounded-2xl p-1.5 shadow-2xs w-fit">
         <button
           type="button"
           onClick={() => {
             setSubTab('academy');
             setActiveLesson(null);
           }}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-            subTab === 'academy' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'academy' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
           }`}
         >
           <GraduationCap className="w-4 h-4" /> Academy Path (24 Units)
         </button>
         <button
           type="button"
+          onClick={() => setSubTab('pieces')}
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'pieces' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
+          }`}
+        >
+          <Crown className="w-4 h-4" /> 6-Piece 3D Studio
+        </button>
+        <button
+          type="button"
           onClick={() => setSubTab('openings')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-            subTab === 'openings' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'openings' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
           }`}
         >
           <BookOpen className="w-4 h-4" /> Opening Library ({CHESS_OPENINGS.length})
@@ -308,8 +316,8 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         <button
           type="button"
           onClick={() => setSubTab('masters')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-            subTab === 'masters' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'masters' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
           }`}
         >
           <Award className="w-4 h-4" /> Master Classes (4 Legends)
@@ -317,11 +325,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         <button
           type="button"
           onClick={() => setSubTab('homework')}
-          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition-colors ${
-            subTab === 'homework' ? 'bg-[#1E3A8A] text-white' : 'text-slate-600 hover:bg-slate-100'
+          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+            subTab === 'homework' ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
           }`}
         >
-          <ClipboardList className="w-4 h-4" /> Coaches & Homework
+          <ClipboardList className="w-4 h-4" /> Coaches &amp; Homework
         </button>
       </div>
 
@@ -329,50 +337,49 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
       {subTab === 'academy' && (
         <div>
           {activeLesson ? (
-            /* Interactive Lesson Runner */
-            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D9D2C3] pb-4">
                 <div>
                   <button
                     type="button"
                     onClick={() => setActiveLesson(null)}
-                    className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1 mb-1"
+                    className="text-xs font-bold text-[#86664D] hover:text-[#263C32] hover:underline inline-flex items-center gap-1 mb-1"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" /> Back to Learning Path
                   </button>
-                  <h2 className="font-display text-2xl font-bold text-slate-900">
+                  <h2 className="font-display text-2xl font-bold text-[#263C32]">
                     Unit {activeLesson.unitNumber}: {activeLesson.title}
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#585D55]">
                     {activeLesson.level} Track · +{activeLesson.xp} XP Reward
                   </p>
                 </div>
 
                 {/* Progress Indicator */}
                 <div className="flex items-center gap-2 text-xs font-bold">
-                  <span className={lessonStage === 'steps' ? 'text-blue-600' : 'text-emerald-600'}>
+                  <span className={lessonStage === 'steps' ? 'text-[#263C32]' : 'text-[#86664D]'}>
                     1. Concept
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#D9D2C3]" />
                   <span
                     className={
                       lessonStage === 'challenge'
-                        ? 'text-blue-600'
+                        ? 'text-[#263C32]'
                         : lessonStage === 'quiz' || lessonStage === 'complete'
-                        ? 'text-emerald-600'
-                        : 'text-slate-400'
+                        ? 'text-[#86664D]'
+                        : 'text-[#585D55]/60'
                     }
                   >
                     2. Board Challenge
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[#D9D2C3]" />
                   <span
                     className={
                       lessonStage === 'quiz'
-                        ? 'text-blue-600'
+                        ? 'text-[#263C32]'
                         : lessonStage === 'complete'
-                        ? 'text-emerald-600'
-                        : 'text-slate-400'
+                        ? 'text-[#86664D]'
+                        : 'text-[#585D55]/60'
                     }
                   >
                     3. Quick Quiz
@@ -386,19 +393,20 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     <Board2D
                       fen={activeLesson.steps[stepIdx].fen}
                       highlightSquares={activeLesson.steps[stepIdx].highlightSquares}
+                      boardTheme="walnut"
                       interactive={false}
                       onMove={() => false}
                     />
                   </div>
                   <div className="lg:col-span-6 space-y-5">
-                    <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5">
-                      <p className="text-xs font-bold uppercase tracking-wider text-blue-600 mb-1">
+                    <div className="bg-[#EAE5D9]/65 rounded-2xl border border-[#D9D2C3] p-5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#86664D] mb-1">
                         Concept {stepIdx + 1} of {activeLesson.steps.length}
                       </p>
-                      <h3 className="font-display text-xl font-bold text-slate-900 mb-2">
+                      <h3 className="font-display text-xl font-bold text-[#263C32] mb-2">
                         {activeLesson.steps[stepIdx].title}
                       </h3>
-                      <p className="text-sm text-slate-700 leading-relaxed">
+                      <p className="text-sm text-[#292D29] leading-relaxed">
                         {activeLesson.steps[stepIdx].explanation}
                       </p>
                     </div>
@@ -408,7 +416,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                         type="button"
                         disabled={stepIdx === 0}
                         onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40"
+                        className="px-4 py-2.5 rounded-xl border border-[#D9D2C3] bg-white text-xs font-bold text-[#263C32] disabled:opacity-40"
                       >
                         Previous
                       </button>
@@ -416,7 +424,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                         <button
                           type="button"
                           onClick={() => setStepIdx((i) => i + 1)}
-                          className="btn-tactile px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-[0_3px_0_#1D4ED8]"
+                          className="btn-tactile px-6 py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold shadow-[0_3px_0_#13201A]"
                         >
                           Next Step
                         </button>
@@ -424,7 +432,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                         <button
                           type="button"
                           onClick={() => setLessonStage('challenge')}
-                          className="btn-tactile px-6 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-[0_3px_0_#047857]"
+                          className="btn-tactile px-6 py-2.5 rounded-xl bg-[#C6A56B] text-[#1A2B23] text-xs font-bold shadow-[0_3px_0_#86664D]"
                         >
                           Try Interactive Challenge
                         </button>
@@ -440,15 +448,16 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     <Board2D
                       fen={challengeFen}
                       interactive={!challengeFeedback?.ok}
+                      boardTheme="walnut"
                       onMove={handleLessonBoardMove}
                     />
                   </div>
                   <div className="lg:col-span-6 space-y-5">
-                    <div className="rounded-2xl bg-amber-50 border border-amber-200 p-5 space-y-2">
-                      <p className="text-xs font-bold uppercase tracking-wider text-amber-800">
+                    <div className="rounded-2xl bg-[#EAE5D9] border border-[#C6A56B] p-5 space-y-2">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#86664D]">
                         Interactive Board Challenge
                       </p>
-                      <p className="font-display font-bold text-lg text-slate-900">
+                      <p className="font-display font-bold text-lg text-[#263C32]">
                         {activeLesson.challengePrompt}
                       </p>
                     </div>
@@ -457,7 +466,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                       <div
                         className={`p-4 rounded-2xl border text-sm font-medium ${
                           challengeFeedback.ok
-                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                            ? 'bg-[#263C32] border-[#263C32] text-[#F5F2EA]'
                             : 'bg-rose-50 border-rose-200 text-rose-800'
                         }`}
                       >
@@ -472,7 +481,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                           setChallengeFen(activeLesson.challengeFen);
                           setChallengeFeedback(null);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#D9D2C3] bg-white text-xs font-bold text-[#263C32]"
                       >
                         <RotateCcw className="w-3.5 h-3.5" /> Reset Board
                       </button>
@@ -480,7 +489,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                         <button
                           type="button"
                           onClick={() => setLessonStage('quiz')}
-                          className="btn-tactile px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-[0_3px_0_#1D4ED8]"
+                          className="btn-tactile px-6 py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold shadow-[0_3px_0_#13201A]"
                         >
                           Continue to Final Quiz
                         </button>
@@ -492,11 +501,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
 
               {lessonStage === 'quiz' && (
                 <div className="max-w-xl mx-auto py-4 space-y-5">
-                  <div className="rounded-2xl bg-blue-50 border border-blue-200 p-5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1">
+                  <div className="rounded-2xl bg-[#EAE5D9] border border-[#D9D2C3] p-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#86664D] mb-1">
                       Knowledge Check
                     </p>
-                    <h3 className="font-display font-bold text-lg text-slate-900">
+                    <h3 className="font-display font-bold text-lg text-[#263C32]">
                       {activeLesson.quizQuestion}
                     </h3>
                   </div>
@@ -521,10 +530,10 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                           }}
                           className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-semibold transition-colors ${
                             isPicked && isRight
-                              ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                              ? 'bg-[#263C32] border-[#263C32] text-[#F5F2EA]'
                               : isPicked && !isRight
                               ? 'bg-rose-50 border-rose-400 text-rose-900'
-                              : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-800'
+                              : 'bg-white border-[#D9D2C3] hover:bg-[#EAE5D9]/50 text-[#292D29]'
                           }`}
                         >
                           {opt}
@@ -537,23 +546,27 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     <button
                       type="button"
                       onClick={finishLesson}
-                      className="btn-tactile w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-display font-bold shadow-[0_4px_0_#047857]"
+                      className="btn-tactile w-full py-3.5 rounded-2xl bg-[#C6A56B] text-[#1A2B23] font-display font-bold shadow-[0_4px_0_#86664D]"
                     >
-                      Complete Unit & Claim +{activeLesson.xp} XP
+                      Complete Unit &amp; Claim +{activeLesson.xp} XP
                     </button>
                   )}
                 </div>
               )}
 
               {lessonStage === 'complete' && (
-                <div className="max-w-md mx-auto text-center py-8 space-y-4">
-                  <div className="w-16 h-16 rounded-3xl bg-amber-400 text-slate-950 flex items-center justify-center mx-auto shadow-md">
-                    <Star className="w-9 h-9 fill-slate-950" />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="max-w-md mx-auto text-center py-8 space-y-4"
+                >
+                  <div className="w-16 h-16 rounded-3xl bg-[#C6A56B] text-[#1A2B23] flex items-center justify-center mx-auto shadow-md">
+                    <Star className="w-9 h-9 fill-[#1A2B23]" />
                   </div>
-                  <h3 className="font-display text-2xl font-extrabold text-slate-900">
-                    Unit {activeLesson.unitNumber} Complete!
+                  <h3 className="font-display text-2xl font-bold text-[#263C32]">
+                    Unit {activeLesson.unitNumber} Complete
                   </h3>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#585D55]">
                     {isApproved
                       ? `You mastered "${activeLesson.title}" and earned +${activeLesson.xp} XP toward your club profile.`
                       : `Great work mastering "${activeLesson.title}"! Sign in as an approved member to save XP and unlock achievement badges.`}
@@ -561,18 +574,17 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   <button
                     type="button"
                     onClick={() => setActiveLesson(null)}
-                    className="btn-tactile px-6 py-3 rounded-2xl bg-[#1E3A8A] text-white font-display font-bold text-sm"
+                    className="btn-tactile px-6 py-3 rounded-2xl bg-[#263C32] text-[#F5F2EA] font-display font-bold text-sm"
                   >
                     Return to Academy Path
                   </button>
-                </div>
+                </motion.div>
               )}
             </div>
           ) : (
-            /* Duolingo-Inspired Path Map */
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {(['All', 'Beginner', 'Intermediate', 'Advanced'] as const).map((lvl) => (
                     <button
                       key={lvl}
@@ -580,53 +592,56 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                       onClick={() => setSelectedLevel(lvl)}
                       className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                         selectedLevel === lvl
-                          ? 'bg-emerald-600 text-white border-emerald-600'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32]'
+                          : 'bg-[#FAF8F3] text-[#585D55] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                       }`}
                     >
                       {lvl}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#585D55]">
                   Every unit includes guided board diagrams, an interactive move challenge, and a quick quiz.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {filteredLessons.map((lesson) => {
+                {filteredLessons.map((lesson, idx) => {
                   const done = completedLessons.has(lesson.id);
                   const levelColors =
                     lesson.level === 'Beginner'
-                      ? 'bg-emerald-500'
+                      ? 'bg-[#263C32] text-[#F5F2EA]'
                       : lesson.level === 'Intermediate'
-                      ? 'bg-blue-600'
-                      : 'bg-violet-600';
+                      ? 'bg-[#86664D] text-[#F5F2EA]'
+                      : 'bg-[#C6A56B] text-[#1A2B23]';
                   return (
-                    <div
+                    <motion.div
                       key={lesson.id}
-                      className={`bg-white rounded-3xl border p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
-                        done ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25, delay: Math.min(idx * 0.025, 0.3) }}
+                      className={`bg-[#FAF8F3] rounded-3xl border p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                        done ? 'border-[#C6A56B] bg-[#EAE5D9]/35' : 'border-[#D9D2C3]'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between mb-3">
                           <span
-                            className={`w-10 h-10 rounded-2xl ${levelColors} text-white font-display font-extrabold text-sm flex items-center justify-center shadow-xs tabular-nums`}
+                            className={`w-10 h-10 rounded-2xl ${levelColors} font-display font-bold text-sm flex items-center justify-center shadow-xs tabular-nums`}
                           >
                             {lesson.unitNumber}
                           </span>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-slate-500">
+                            <span className="text-xs font-bold text-[#585D55]">
                               {lesson.level} · +{lesson.xp} XP
                             </span>
-                            {done && <CheckCircle2 className="w-5 h-5 text-emerald-600" />}
+                            {done && <CheckCircle2 className="w-5 h-5 text-[#263C32]" />}
                           </div>
                         </div>
-                        <h3 className="font-display font-bold text-lg text-slate-900">
+                        <h3 className="font-display font-bold text-lg text-[#263C32]">
                           {lesson.title}
                         </h3>
-                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                        <p className="text-xs text-[#585D55] mt-1 leading-relaxed">
                           {lesson.subtitle}
                         </p>
                       </div>
@@ -635,13 +650,13 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                         onClick={() => startLesson(lesson)}
                         className={`btn-tactile mt-4 w-full py-2.5 rounded-xl font-display font-bold text-xs ${
                           done
-                            ? 'bg-emerald-100 text-emerald-900 hover:bg-emerald-200'
-                            : 'bg-slate-900 text-white hover:bg-slate-800'
+                            ? 'bg-[#EAE5D9] text-[#263C32] hover:bg-[#DFD8C8] border border-[#C6A56B]/50'
+                            : 'bg-[#263C32] text-[#F5F2EA] hover:bg-[#1A2B23]'
                         }`}
                       >
                         {done ? 'Practice Again' : 'Start Lesson'}
                       </button>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -650,13 +665,15 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         </div>
       )}
 
-      {/* 2. OPENING LIBRARY */}
+      {/* 2. SIX-PIECE 3D INTERACTIVE STUDIO */}
+      {subTab === 'pieces' && <PieceMasteryShowcase />}
+
+      {/* 3. OPENING LIBRARY */}
       {subTab === 'openings' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Opening Selector */}
-          <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-sm p-4 space-y-2">
-            <h2 className="font-display font-bold text-base text-slate-900 px-2 pt-1 pb-2">
-              Classical & Club Openings
+          <div className="lg:col-span-4 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-4 space-y-2">
+            <h2 className="font-display font-bold text-base text-[#263C32] px-2 pt-1 pb-2">
+              Classical &amp; Club Openings
             </h2>
             {CHESS_OPENINGS.map((op) => {
               const isSelected = activeOpening.id === op.id;
@@ -668,19 +685,19 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   onClick={() => handleSelectOpening(op)}
                   className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                     isSelected
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
-                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32] shadow-xs'
+                      : 'bg-[#F5F2EA] text-[#292D29] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                   }`}
                 >
                   <div>
                     <p className="font-display font-bold text-sm">{op.name}</p>
-                    <p className={`text-[11px] ${isSelected ? 'text-blue-100' : 'text-slate-500'}`}>
+                    <p className={`text-[11px] ${isSelected ? 'text-[#C6A56B]' : 'text-[#585D55]'}`}>
                       ECO {op.eco} · {op.difficulty} · {op.side}
                     </p>
                   </div>
                   {isDone && (
                     <CheckCircle2
-                      className={`w-4 h-4 shrink-0 ${isSelected ? 'text-amber-300' : 'text-emerald-600'}`}
+                      className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#C6A56B]' : 'text-[#263C32]'}`}
                     />
                   )}
                 </button>
@@ -688,17 +705,16 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
             })}
           </div>
 
-          {/* Interactive Opening Study Board */}
-          <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-6">
+          <div className="lg:col-span-8 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#86664D]">
                   ECO {activeOpening.eco} · {activeOpening.difficulty}
                 </p>
-                <h2 className="font-display text-2xl font-extrabold text-slate-900">
+                <h2 className="font-display text-2xl font-bold text-[#263C32]">
                   {activeOpening.name}
                 </h2>
-                <p className="text-sm text-slate-600 mt-0.5">{activeOpening.tagline}</p>
+                <p className="text-sm text-[#585D55] mt-0.5">{activeOpening.tagline}</p>
               </div>
               <button
                 type="button"
@@ -709,8 +725,8 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                 }}
                 className={`btn-tactile px-4 py-2.5 rounded-xl text-xs font-bold ${
                   openingPracticeMode
-                    ? 'bg-slate-900 text-white'
-                    : 'bg-amber-400 text-slate-950 shadow-[0_3px_0_#B45309]'
+                    ? 'bg-[#263C32] text-[#F5F2EA]'
+                    : 'bg-[#C6A56B] text-[#1A2B23] shadow-[0_3px_0_#86664D]'
                 }`}
               >
                 {openingPracticeMode ? 'Back to Step-by-Step Guide' : 'Practice Key Move'}
@@ -724,6 +740,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     fen={openingPracticeFen}
                     orientation={activeOpening.side === 'Black' ? 'b' : 'w'}
                     interactive={!openingPracticeMsg?.startsWith('Correct')}
+                    boardTheme="walnut"
                     onMove={handleOpeningPracticeMove}
                   />
                 ) : (
@@ -732,28 +749,29 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     orientation={activeOpening.side === 'Black' ? 'b' : 'w'}
                     lastMove={openingBoardData.lastMove}
                     interactive={false}
+                    boardTheme="walnut"
                     onMove={() => false}
                   />
                 )}
 
                 {!openingPracticeMode && (
-                  <div className="mt-3 flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-2xl border border-slate-200">
+                  <div className="mt-3 flex items-center justify-between gap-2 bg-[#EAE5D9]/65 p-2 rounded-2xl border border-[#D9D2C3]">
                     <button
                       type="button"
                       disabled={openingPly === 0}
                       onClick={() => setOpeningPly((p) => Math.max(0, p - 1))}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-[#D9D2C3] text-xs font-bold disabled:opacity-40"
                     >
                       Prev
                     </button>
-                    <span className="text-xs font-mono font-bold text-slate-700 tabular-nums">
+                    <span className="text-xs font-mono font-bold text-[#263C32] tabular-nums">
                       Move {openingPly} / {activeOpening.moves.length}
                     </span>
                     <button
                       type="button"
                       disabled={openingPly >= activeOpening.moves.length}
                       onClick={() => setOpeningPly((p) => Math.min(activeOpening.moves.length, p + 1))}
-                      className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-40"
+                      className="px-3 py-1.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold disabled:opacity-40"
                     >
                       Next
                     </button>
@@ -764,11 +782,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
               <div className="md:col-span-6 space-y-4">
                 {openingPracticeMode ? (
                   <div className="space-y-3">
-                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200">
-                      <p className="text-xs font-bold uppercase text-amber-800 mb-1">
+                    <div className="p-4 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B]">
+                      <p className="text-xs font-bold uppercase text-[#86664D] mb-1">
                         Interactive Practice
                       </p>
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-[#263C32]">
                         {activeOpening.practicePrompt}
                       </p>
                     </div>
@@ -776,7 +794,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                       <div
                         className={`p-3.5 rounded-2xl text-xs font-bold ${
                           openingPracticeMsg.startsWith('Correct')
-                            ? 'bg-emerald-50 text-emerald-900 border border-emerald-300'
+                            ? 'bg-[#263C32] text-[#F5F2EA]'
                             : 'bg-rose-50 text-rose-800 border border-rose-200'
                         }`}
                       >
@@ -786,13 +804,13 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   </div>
                 ) : (
                   <>
-                    <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200">
-                      <p className="text-xs font-bold uppercase text-blue-700 mb-1">
+                    <div className="p-4 rounded-2xl bg-[#EAE5D9]/70 border border-[#D9D2C3]">
+                      <p className="text-xs font-bold uppercase text-[#86664D] mb-1">
                         {openingPly === 0
                           ? 'Opening Overview'
                           : `After ${Math.ceil(openingPly / 2)}. ${activeOpening.moves[openingPly - 1]}`}
                       </p>
-                      <p className="text-xs text-slate-800 leading-relaxed">
+                      <p className="text-xs text-[#292D29] leading-relaxed">
                         {openingPly === 0
                           ? activeOpening.introduction
                           : activeOpening.moveExplanations[openingPly - 1]}
@@ -800,10 +818,10 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     </div>
 
                     <div>
-                      <h4 className="font-display font-bold text-xs uppercase text-slate-600 mb-1.5">
+                      <h4 className="font-display font-bold text-xs uppercase text-[#263C32] mb-1.5">
                         Strategic Ideas
                       </h4>
-                      <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                      <ul className="text-xs text-[#585D55] space-y-1 list-disc list-inside">
                         {activeOpening.strategicIdeas.map((idea) => (
                           <li key={idea}>{idea}</li>
                         ))}
@@ -811,10 +829,10 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     </div>
 
                     <div>
-                      <h4 className="font-display font-bold text-xs uppercase text-rose-600 mb-1.5">
+                      <h4 className="font-display font-bold text-xs uppercase text-rose-700 mb-1.5">
                         Common Mistakes to Avoid
                       </h4>
-                      <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                      <ul className="text-xs text-[#585D55] space-y-1 list-disc list-inside">
                         {activeOpening.commonMistakes.map((m) => (
                           <li key={m}>{m}</li>
                         ))}
@@ -828,20 +846,20 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         </div>
       )}
 
-      {/* 3. MASTER CLASSES */}
+      {/* 4. MASTER CLASSES */}
       {subTab === 'masters' && (
         <div className="space-y-6">
-          <div className="bg-slate-900 text-white rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-5">
+          <div className="bg-[#1A2B23] text-[#F5F2EA] rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-5 border border-[#263C32]">
             <img
               src="/assets/images/masterclass_legends_art_1796832139824.jpg"
               alt="Grandmaster Study"
-              className="w-28 h-20 rounded-2xl object-cover shrink-0 border border-slate-700"
+              className="w-28 h-20 rounded-2xl object-cover shrink-0 border border-[#C6A56B]/50"
             />
             <div>
               <h2 className="font-display text-xl font-bold">
                 Educational Master Classes · Inspired by Chess Legends
               </h2>
-              <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+              <p className="text-xs text-[#EAE5D9]/85 mt-1 leading-relaxed">
                 Explore verified biographies, playing styles, and famous classical games from Magnus Carlsen, Hikaru Nakamura, Judit Polgár, and Levy Rozman. (Educational study series curated for students—no personal endorsement or partnership is implied.)
               </p>
             </div>
@@ -861,44 +879,43 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                 }}
                 className={`p-4 rounded-2xl border text-left transition-all ${
                   activeMaster.id === mc.id
-                    ? 'bg-[#1E3A8A] text-white border-[#1E3A8A] shadow-sm'
-                    : 'bg-white text-slate-900 border-slate-200 hover:bg-slate-50'
+                    ? 'bg-[#263C32] text-[#F5F2EA] border-[#263C32] shadow-sm'
+                    : 'bg-[#FAF8F3] text-[#292D29] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                 }`}
               >
                 <p className="font-display font-bold text-sm">{mc.name}</p>
-                <p className={`text-[11px] mt-0.5 ${activeMaster.id === mc.id ? 'text-blue-200' : 'text-slate-500'}`}>
+                <p className={`text-[11px] mt-0.5 ${activeMaster.id === mc.id ? 'text-[#C6A56B]' : 'text-[#585D55]'}`}>
                   {mc.title}
                 </p>
               </button>
             ))}
           </div>
 
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-bold uppercase text-amber-600">{activeMaster.famousGameEvent}</p>
-                  <h3 className="font-display font-bold text-lg text-slate-900">
-                    {activeMaster.famousGameTitle}
-                  </h3>
-                </div>
+              <div>
+                <p className="text-xs font-bold uppercase text-[#86664D]">{activeMaster.famousGameEvent}</p>
+                <h3 className="font-display font-bold text-lg text-[#263C32]">
+                  {activeMaster.famousGameTitle}
+                </h3>
               </div>
               <Board2D
                 fen={masterBoardData.fen}
                 lastMove={masterBoardData.lastMove}
                 interactive={false}
+                boardTheme="walnut"
                 onMove={() => false}
               />
-              <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
+              <div className="flex items-center justify-between bg-[#EAE5D9]/65 p-2.5 rounded-2xl border border-[#D9D2C3]">
                 <button
                   type="button"
                   disabled={masterPly === 0}
                   onClick={() => setMasterPly((p) => Math.max(0, p - 1))}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#D9D2C3] text-xs font-bold disabled:opacity-40"
                 >
                   Prev
                 </button>
-                <span className="text-xs font-mono font-bold text-slate-700 tabular-nums">
+                <span className="text-xs font-mono font-bold text-[#263C32] tabular-nums">
                   Ply {masterPly} / {activeMaster.famousGameMoves.length}
                 </span>
                 <button
@@ -907,13 +924,13 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   onClick={() =>
                     setMasterPly((p) => Math.min(activeMaster.famousGameMoves.length, p + 1))
                   }
-                  className="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold disabled:opacity-40"
+                  className="px-3 py-1.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold disabled:opacity-40"
                 >
                   Next Move
                 </button>
               </div>
               {activeMaster.famousGameAnnotations[masterPly] && (
-                <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 font-medium">
+                <div className="p-3.5 rounded-2xl bg-[#EAE5D9] border border-[#D9D2C3] text-xs text-[#263C32] font-medium">
                   {activeMaster.famousGameAnnotations[masterPly]}
                 </div>
               )}
@@ -921,35 +938,35 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
 
             <div className="lg:col-span-6 space-y-5">
               <div>
-                <p className="text-xs font-bold text-teal-700">{activeMaster.era}</p>
-                <h3 className="font-display text-2xl font-extrabold text-slate-900 mt-0.5">
+                <p className="text-xs font-bold text-[#86664D]">{activeMaster.era}</p>
+                <h3 className="font-display text-2xl font-bold text-[#263C32] mt-0.5">
                   {activeMaster.name}
                 </h3>
-                <p className="text-xs font-semibold text-slate-500 mb-3">{activeMaster.styleTag}</p>
-                <p className="text-sm text-slate-700 leading-relaxed">{activeMaster.biography}</p>
+                <p className="text-xs font-semibold text-[#585D55] mb-3">{activeMaster.styleTag}</p>
+                <p className="text-sm text-[#292D29] leading-relaxed">{activeMaster.biography}</p>
               </div>
 
               <div>
-                <h4 className="font-display font-bold text-xs uppercase text-slate-600 mb-1.5">
+                <h4 className="font-display font-bold text-xs uppercase text-[#585D55] mb-1.5">
                   Key Hallmarks
                 </h4>
-                <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside">
+                <ul className="text-xs text-[#292D29] space-y-1 list-disc list-inside">
                   {activeMaster.keyStrengths.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
               </div>
 
-              {/* Signature Tactical Drill */}
-              <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
-                <p className="font-display font-bold text-sm text-amber-950">
+              <div className="p-4 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B]/60 space-y-3">
+                <p className="font-display font-bold text-sm text-[#263C32]">
                   Play Like {activeMaster.name.split(' ')[0]} · Mini Drill
                 </p>
-                <p className="text-xs text-amber-900">{activeMaster.tacticalPrompt}</p>
+                <p className="text-xs text-[#585D55]">{activeMaster.tacticalPrompt}</p>
                 <div className="max-w-[280px] mx-auto">
                   <Board2D
                     fen={activeMaster.tacticalFen}
                     interactive={!masterTacticSolved}
+                    boardTheme="walnut"
                     onMove={(m) => {
                       const uci = `${m.from}${m.to}${m.promotion || ''}`;
                       if (activeMaster.tacticalAnswerUci.includes(uci)) {
@@ -965,15 +982,14 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   />
                 </div>
                 {masterTacticMsg && (
-                  <p className="text-xs font-bold text-slate-900 bg-white/80 p-2.5 rounded-xl">
+                  <p className="text-xs font-bold text-[#263C32] bg-[#FAF8F3] p-2.5 rounded-xl border border-[#D9D2C3]">
                     {masterTacticMsg}
                   </p>
                 )}
               </div>
 
-              {/* Master Quiz */}
               <div className="space-y-2">
-                <p className="text-xs font-bold text-slate-800">{activeMaster.question}</p>
+                <p className="text-xs font-bold text-[#263C32]">{activeMaster.question}</p>
                 {activeMaster.questionOptions.map((opt, idx) => (
                   <button
                     key={opt}
@@ -986,9 +1002,9 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                     className={`w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-semibold ${
                       masterQuizChoice === idx
                         ? idx === activeMaster.questionCorrectIndex
-                          ? 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                          ? 'bg-[#263C32] border-[#263C32] text-[#F5F2EA]'
                           : 'bg-rose-50 border-rose-400 text-rose-900'
-                        : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
+                        : 'bg-[#F5F2EA] border-[#D9D2C3] hover:bg-[#EAE5D9]'
                     }`}
                   >
                     {opt}
@@ -1000,27 +1016,26 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
         </div>
       )}
 
-      {/* 4. HUMAN COACHES & HOMEWORK */}
+      {/* 5. HUMAN COACHES & HOMEWORK */}
       {subTab === 'homework' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Verified Human Coaches */}
-          <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h2 className="font-display font-bold text-xl text-slate-900 flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-blue-600" /> Club Coaches & Mentors
+          <div className="lg:col-span-4 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-4">
+            <h2 className="font-display font-bold text-xl text-[#263C32] flex items-center gap-2">
+              <UserCheck className="w-5 h-5 text-[#86664D]" /> Club Coaches &amp; Mentors
             </h2>
-            <p className="text-xs text-slate-600 leading-relaxed">
+            <p className="text-xs text-[#585D55] leading-relaxed">
               Verified club coaches and leaders assign tactical homework and review student games.
             </p>
             {coaches.length === 0 ? (
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+              <div className="p-4 rounded-2xl bg-[#EAE5D9]/65 border border-[#D9D2C3] text-xs text-[#585D55]">
                 Faculty Advisors <strong>Sir Faheem</strong> and <strong>Sir Imran</strong>, along with Club President <strong>Aaliyan Awan</strong> and assigned coaches, manage club assignments.
               </div>
             ) : (
               <div className="space-y-2.5">
                 {coaches.map((c) => (
-                  <div key={c.uid} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p className="font-display font-bold text-sm text-slate-900">{c.displayName}</p>
-                    <p className="text-xs text-blue-700 font-semibold uppercase">
+                  <div key={c.uid} className="p-3.5 rounded-2xl bg-[#EAE5D9]/65 border border-[#D9D2C3]">
+                    <p className="font-display font-bold text-sm text-[#263C32]">{c.displayName}</p>
+                    <p className="text-xs text-[#86664D] font-semibold uppercase">
                       {c.role} · {c.grade}
                     </p>
                   </div>
@@ -1029,34 +1044,31 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
             )}
           </div>
 
-          {/* Assigned Homework */}
-          <div className="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display font-bold text-xl text-slate-900">
-                  Club Homework Tasks
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Complete assigned positions and view feedback from your coach.
-                </p>
-              </div>
+          <div className="lg:col-span-8 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-5">
+            <div>
+              <h2 className="font-display font-bold text-xl text-[#263C32]">
+                Club Homework Tasks
+              </h2>
+              <p className="text-xs text-[#585D55]">
+                Complete assigned positions and view feedback from your coach.
+              </p>
             </div>
 
             {!isApproved ? (
-              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 space-y-3">
-                <p className="text-sm text-slate-700">
+              <div className="p-8 text-center bg-[#EAE5D9]/55 rounded-2xl border border-[#D9D2C3] space-y-3">
+                <p className="text-sm text-[#292D29]">
                   Sign in with your approved school club account to view assigned homework and submit solutions.
                 </p>
                 <button
                   type="button"
                   onClick={onOpenAuthModal}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold"
+                  className="px-5 py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold"
                 >
                   Open Membership Portal
                 </button>
               </div>
             ) : homeworkList.length === 0 ? (
-              <div className="p-8 text-center bg-slate-50 rounded-2xl border border-slate-200 text-sm text-slate-500">
+              <div className="p-8 text-center bg-[#EAE5D9]/55 rounded-2xl border border-[#D9D2C3] text-sm text-[#585D55]">
                 No homework tasks assigned right now. Practice Daily Puzzles or Academy Units in the meantime!
               </div>
             ) : (
@@ -1065,14 +1077,14 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                   const sub = mySubmissions[hw.id];
                   const isExpanded = selectedHw?.id === hw.id;
                   return (
-                    <div key={hw.id} className="rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <div key={hw.id} className="rounded-2xl border border-[#D9D2C3] p-4 space-y-3 bg-[#F5F2EA]/50">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                          <span className="text-[11px] font-bold uppercase text-blue-600">
+                          <span className="text-[11px] font-bold uppercase text-[#86664D]">
                             {hw.taskType} · Due {hw.dueDate}
                           </span>
-                          <h3 className="font-display font-bold text-base text-slate-900">{hw.title}</h3>
-                          <p className="text-xs text-slate-600">{hw.description}</p>
+                          <h3 className="font-display font-bold text-base text-[#263C32]">{hw.title}</h3>
+                          <p className="text-xs text-[#585D55]">{hw.description}</p>
                         </div>
                         <button
                           type="button"
@@ -1082,23 +1094,24 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                             setHwNotesInput(sub?.notes || '');
                             setHwStatusMsg(null);
                           }}
-                          className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                          className="px-4 py-2 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold"
                         >
                           {sub ? (sub.status === 'reviewed' ? 'Reviewed' : 'Submitted · Edit') : 'Solve & Submit'}
                         </button>
                       </div>
 
                       {sub?.status === 'reviewed' && (
-                        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                        <div className="p-3 rounded-xl bg-[#EAE5D9] border border-[#C6A56B] text-xs text-[#263C32]">
                           <strong>Coach Feedback ({sub.score ?? 'Graded'}/100):</strong> {sub.feedback || 'Well done!'}
                         </div>
                       )}
 
                       {isExpanded && (
-                        <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div className="pt-3 border-t border-[#D9D2C3] grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                           <Board2D
                             fen={hw.fen}
                             interactive={true}
+                            boardTheme="walnut"
                             onMove={(m) => {
                               const next = new Chess(hw.fen);
                               try {
@@ -1116,7 +1129,7 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                           />
                           <form onSubmit={handleSubmitHomework} className="space-y-3">
                             <div>
-                              <label className="block text-xs font-bold text-slate-700 mb-1">
+                              <label className="block text-xs font-bold text-[#263C32] mb-1">
                                 Move / Line (play on board or type SAN)
                               </label>
                               <input
@@ -1125,11 +1138,11 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                                 value={hwMoveInput}
                                 onChange={(e) => setHwMoveInput(e.target.value)}
                                 placeholder="e.g. Qxf7# or 1. e4 e5"
-                                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                                className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm font-mono"
                               />
                             </div>
                             <div>
-                              <label className="block text-xs font-bold text-slate-700 mb-1">
+                              <label className="block text-xs font-bold text-[#263C32] mb-1">
                                 Explanation Notes
                               </label>
                               <textarea
@@ -1137,15 +1150,15 @@ export const LearnPage: React.FC<LearnPageProps> = ({ onOpenAuthModal }) => {
                                 value={hwNotesInput}
                                 onChange={(e) => setHwNotesInput(e.target.value)}
                                 placeholder="Explain why this move works..."
-                                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+                                className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs"
                               />
                             </div>
                             {hwStatusMsg && (
-                              <p className="text-xs font-semibold text-emerald-700">{hwStatusMsg}</p>
+                              <p className="text-xs font-semibold text-[#263C32]">{hwStatusMsg}</p>
                             )}
                             <button
                               type="submit"
-                              className="btn-tactile w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                              className="btn-tactile w-full py-2.5 rounded-xl bg-[#C6A56B] text-[#1A2B23] text-xs font-bold"
                             >
                               Submit to {hw.coachName}
                             </button>

@@ -15,7 +15,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'First Victory',
     description: 'Win your first recorded chess match in the club.',
     xpBonus: 50,
-    colorClass: 'bg-emerald-500 text-white',
+    colorClass: 'bg-[#263C32] text-[#C6A56B]',
     check: (m) => (m.wins || 0) >= 1,
   },
   {
@@ -23,7 +23,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Puzzle Starter',
     description: 'Solve 10 verified chess puzzles.',
     xpBonus: 40,
-    colorClass: 'bg-amber-500 text-white',
+    colorClass: 'bg-[#C6A56B] text-[#1A2B23]',
     check: (m) => m.puzzlesSolved >= 10,
   },
   {
@@ -31,7 +31,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Tactical Mind',
     description: 'Solve 50 chess puzzles across mate and tactical themes.',
     xpBonus: 120,
-    colorClass: 'bg-blue-600 text-white',
+    colorClass: 'bg-[#3B5949] text-[#F5F2EA]',
     check: (m) => m.puzzlesSolved >= 50,
   },
   {
@@ -39,7 +39,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Opening Explorer',
     description: 'Complete 5 classical openings in the Opening Library.',
     xpBonus: 60,
-    colorClass: 'bg-teal-600 text-white',
+    colorClass: 'bg-[#86664D] text-[#F5F2EA]',
     check: (m) => (m.openingsCompleted?.length || 0) >= 5,
   },
   {
@@ -47,7 +47,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Seven-Day Streak',
     description: 'Maintain a 7-day learning or daily puzzle streak.',
     xpBonus: 80,
-    colorClass: 'bg-orange-500 text-white',
+    colorClass: 'bg-[#9EAA91] text-[#1A2B23]',
     check: (m) => m.streak >= 7 || (m.puzzleStreak || 0) >= 7,
   },
   {
@@ -55,7 +55,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Academy Scholar',
     description: 'Complete at least 10 interactive lessons in the Academy.',
     xpBonus: 90,
-    colorClass: 'bg-indigo-600 text-white',
+    colorClass: 'bg-[#263C32] text-[#F5F2EA]',
     check: (m) => (m.lessonsCompleted?.length || 0) >= 10,
   },
   {
@@ -63,7 +63,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Tournament Player',
     description: 'Enter an official IBA Evening Chess Club tournament.',
     xpBonus: 60,
-    colorClass: 'bg-rose-600 text-white',
+    colorClass: 'bg-[#86664D] text-[#C6A56B]',
     check: (_m, tCount = 0) => tCount >= 1,
   },
   {
@@ -71,7 +71,7 @@ export const CLUB_ACHIEVEMENTS: AchievementDef[] = [
     title: 'Club Master',
     description: 'Reach an established club rating of 1600+ with 8+ games played.',
     xpBonus: 200,
-    colorClass: 'bg-slate-900 text-amber-400',
+    colorClass: 'bg-[#1A2B23] text-[#C6A56B]',
     check: (m) => m.elo >= 1600 && m.gamesPlayed >= 8,
   },
 ];

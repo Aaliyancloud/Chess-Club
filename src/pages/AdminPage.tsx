@@ -11,6 +11,7 @@ import {
   Check,
   X,
   Lock,
+  Loader2,
 } from 'lucide-react';
 import {
   collection,
@@ -38,7 +39,7 @@ import {
 } from '../types/club';
 
 export const AdminPage: React.FC = () => {
-  const { firebaseUser, member, isAdmin, getIdToken } = useAuth();
+  const { firebaseUser, authReady, member, isAdmin, getIdToken } = useAuth();
 
   const [adminTab, setAdminTab] = useState<
     'applications' | 'members' | 'tournaments' | 'homework' | 'announcements' | 'audit'
@@ -150,20 +151,36 @@ export const AdminPage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (isAdmin) {
+    if (authReady && isAdmin) {
       loadAllAdminData();
     }
-  }, [isAdmin]);
+  }, [authReady, isAdmin]);
+
+  if (!authReady) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-16">
+        <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-10 text-center space-y-3">
+          <Loader2 className="w-8 h-8 text-[#263C32] animate-spin mx-auto" />
+          <p className="font-display font-bold text-lg text-[#263C32]">
+            Verifying Administrator Session...
+          </p>
+          <p className="text-xs text-[#585D55]">
+            Checking your IBA Public School Sukkur club credentials.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!isAdmin) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16">
-        <div className="bg-white rounded-3xl border border-rose-200 shadow-sm p-8 text-center space-y-3">
-          <Lock className="w-10 h-10 text-rose-600 mx-auto" />
-          <h1 className="font-display text-2xl font-bold text-slate-900">
+        <div className="bg-[#FAF8F3] rounded-3xl border border-rose-200 shadow-sm p-8 text-center space-y-3">
+          <Lock className="w-10 h-10 text-rose-700 mx-auto" />
+          <h1 className="font-display text-2xl font-bold text-[#263C32]">
             Protected Admin Area
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#585D55]">
             This command center is restricted strictly to verified club administrators.
           </p>
         </div>
@@ -198,7 +215,7 @@ export const AdminPage: React.FC = () => {
         lessonsCompleted: [],
         openingsCompleted: [],
         achievements: [],
-        avatarAccent: 'blue',
+        avatarAccent: 'walnut',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -430,15 +447,15 @@ export const AdminPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       {/* Header */}
-      <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+      <div className="bg-[#263C32] text-[#F5F2EA] rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md border border-[#1A2B23]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C6A56B] flex items-center gap-1.5">
             <Shield className="w-4 h-4" /> Protected Admin Command Center
           </p>
-          <h1 className="font-display text-3xl font-extrabold mt-1">
-            Club Governance & Operations
+          <h1 className="font-display text-3xl font-bold mt-1">
+            Club Governance &amp; Operations
           </h1>
-          <p className="text-xs text-slate-300 mt-1">
+          <p className="text-xs text-[#EAE5D9] mt-1">
             Signed in as {firebaseUser?.email} · {members.length} Approved Members ·{' '}
             {applications.filter((a) => a.status === 'pending').length} Pending Applications
           </p>
@@ -446,24 +463,24 @@ export const AdminPage: React.FC = () => {
 
         {serverStats && (
           <div className="flex items-center gap-3 text-xs font-bold tabular-nums">
-            <div className="bg-white/10 px-4 py-2.5 rounded-2xl">
-              Online Students: <span className="text-emerald-400">{serverStats.onlineCount}</span>
+            <div className="bg-[#1A2B23] px-4 py-2.5 rounded-2xl border border-[#9EAA91]/25">
+              Online Students: <span className="text-[#C6A56B]">{serverStats.onlineCount}</span>
             </div>
-            <div className="bg-white/10 px-4 py-2.5 rounded-2xl">
-              Live Matches: <span className="text-amber-400">{serverStats.activeRoomsCount}</span>
+            <div className="bg-[#1A2B23] px-4 py-2.5 rounded-2xl border border-[#9EAA91]/25">
+              Live Matches: <span className="text-[#C6A56B]">{serverStats.activeRoomsCount}</span>
             </div>
           </div>
         )}
       </div>
 
       {statusMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-semibold">
+        <div className="p-4 rounded-2xl bg-[#EAE5D9] border border-[#C6A56B] text-[#263C32] text-sm font-semibold">
           {statusMessage}
         </div>
       )}
 
       {/* Admin Tabs */}
-      <div className="flex flex-wrap gap-2 bg-white border border-slate-200 rounded-2xl p-1.5 shadow-2xs w-fit">
+      <div className="flex flex-wrap gap-1.5 bg-[#FAF8F3] border border-[#D9D2C3] rounded-2xl p-1.5 shadow-2xs w-fit">
         {([
           { id: 'applications', label: 'Applications', icon: UserCheck },
           { id: 'members', label: 'Members & Roles', icon: Users },
@@ -478,8 +495,8 @@ export const AdminPage: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setAdminTab(t.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold ${
-                adminTab === t.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
+                adminTab === t.id ? 'bg-[#263C32] text-[#F5F2EA]' : 'text-[#585D55] hover:bg-[#EAE5D9]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -491,26 +508,26 @@ export const AdminPage: React.FC = () => {
 
       {/* 1. MEMBERSHIP APPLICATIONS */}
       {adminTab === 'applications' && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h2 className="font-display font-bold text-xl text-slate-900">
+        <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-4">
+          <h2 className="font-display font-bold text-xl text-[#263C32]">
             Student Membership Applications
           </h2>
           {applications.length === 0 ? (
-            <p className="text-sm text-slate-500 py-6 text-center">No membership applications submitted yet.</p>
+            <p className="text-sm text-[#585D55] py-6 text-center">No membership applications submitted yet.</p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#D9D2C3]/60">
               {applications.map((app) => (
                 <div key={app.uid} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <p className="font-display font-bold text-base text-slate-900">
+                    <p className="font-display font-bold text-base text-[#263C32]">
                       {app.displayName}{' '}
-                      <span className="text-xs font-mono text-blue-700">(Roll #{app.rollNumber})</span>
+                      <span className="text-xs font-mono text-[#86664D]">(Roll #{app.rollNumber})</span>
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-[#585D55]">
                       {app.grade} {app.section ? `(${app.section})` : ''} · {app.email} · Experience: {app.experience}
                     </p>
                     {app.motivation && (
-                      <p className="text-xs text-slate-500 mt-1 italic">"{app.motivation}"</p>
+                      <p className="text-xs text-[#585D55] mt-1 italic">"{app.motivation}"</p>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
@@ -519,7 +536,7 @@ export const AdminPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleApproveApplication(app)}
-                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                          className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#263C32] hover:bg-[#1A2B23] text-[#F5F2EA] text-xs font-bold"
                         >
                           <Check className="w-4 h-4" /> Approve
                         </button>
@@ -535,7 +552,7 @@ export const AdminPage: React.FC = () => {
                       <span
                         className={`text-xs font-bold uppercase px-3 py-1 rounded-xl ${
                           app.status === 'approved'
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-[#EAE5D9] text-[#263C32]'
                             : 'bg-rose-50 text-rose-700'
                         }`}
                       >
@@ -552,14 +569,14 @@ export const AdminPage: React.FC = () => {
 
       {/* 2. MEMBERS & ROLES */}
       {adminTab === 'members' && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-          <h2 className="font-display font-bold text-xl text-slate-900">
-            Club Members, Coaches & Permissions
+        <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-4">
+          <h2 className="font-display font-bold text-xl text-[#263C32]">
+            Club Members, Coaches &amp; Permissions
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-[#D9D2C3] text-[#585D55]">
                   <th className="py-2 font-bold">Member</th>
                   <th className="py-2 font-bold">Grade</th>
                   <th className="py-2 font-bold">Elo</th>
@@ -567,12 +584,12 @@ export const AdminPage: React.FC = () => {
                   <th className="py-2 font-bold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#D9D2C3]/60">
                 {members.map((m) => (
                   <tr key={m.uid}>
-                    <td className="py-3 font-bold text-slate-900">{m.displayName}</td>
-                    <td className="py-3 text-slate-600">{m.grade}</td>
-                    <td className="py-3 font-mono text-blue-700 tabular-nums">{Math.round(m.elo)}</td>
+                    <td className="py-3 font-bold text-[#263C32]">{m.displayName}</td>
+                    <td className="py-3 text-[#585D55]">{m.grade}</td>
+                    <td className="py-3 font-mono text-[#86664D] tabular-nums">{Math.round(m.elo)}</td>
                     <td className="py-3">
                       <select
                         value={m.role}
@@ -583,7 +600,7 @@ export const AdminPage: React.FC = () => {
                             m.status
                           )
                         }
-                        className="px-2 py-1 rounded-lg border border-slate-300 bg-white font-semibold"
+                        className="px-2 py-1 rounded-lg border border-[#D9D2C3] bg-white font-semibold text-[#263C32]"
                       >
                         <option value="student">Student</option>
                         <option value="coach">Coach</option>
@@ -602,7 +619,7 @@ export const AdminPage: React.FC = () => {
                         }
                         className={`px-2 py-1 rounded-lg border font-semibold ${
                           m.status === 'approved'
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                            ? 'border-[#9EAA91] bg-[#EAE5D9] text-[#263C32]'
                             : 'border-rose-300 bg-rose-50 text-rose-800'
                         }`}
                       >
@@ -621,21 +638,21 @@ export const AdminPage: React.FC = () => {
       {/* 3. TOURNAMENTS MANAGER */}
       {adminTab === 'tournaments' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={handleCreateTournament} className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-            <h2 className="font-display font-bold text-xl text-slate-900">Create Tournament</h2>
+          <form onSubmit={handleCreateTournament} className="lg:col-span-5 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Create Tournament</h2>
             <input
               type="text"
               required
               value={tTitle}
               onChange={(e) => setTTitle(e.target.value)}
               placeholder="e.g. Sukkur Winter Swiss Open"
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+              className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={tFormat}
                 onChange={(e) => setTFormat(e.target.value as any)}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                className="px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs bg-white"
               >
                 <option value="swiss">Swiss</option>
                 <option value="knockout">Knockout</option>
@@ -645,7 +662,7 @@ export const AdminPage: React.FC = () => {
               <select
                 value={tDuration}
                 onChange={(e) => setTDuration(e.target.value as any)}
-                className="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                className="px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs bg-white"
               >
                 <option value="one_day">1-Day Event</option>
                 <option value="two_days">2-Day Event</option>
@@ -654,38 +671,38 @@ export const AdminPage: React.FC = () => {
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={tStartDate} onChange={(e) => setTStartDate(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input type="date" value={tEndDate} onChange={(e) => setTEndDate(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="date" value={tStartDate} onChange={(e) => setTStartDate(e.target.value)} className="px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+              <input type="date" value={tEndDate} onChange={(e) => setTEndDate(e.target.value)} className="px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[10px] font-bold text-slate-500">Rounds</label>
-                <input type="number" min={1} max={15} value={tRounds} onChange={(e) => setTRounds(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <label className="text-[10px] font-bold text-[#585D55]">Rounds</label>
+                <input type="number" min={1} max={15} value={tRounds} onChange={(e) => setTRounds(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500">Game Min</label>
-                <input type="number" min={5} max={180} value={tGameMin} onChange={(e) => setTGameMin(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <label className="text-[10px] font-bold text-[#585D55]">Game Min</label>
+                <input type="number" min={5} max={180} value={tGameMin} onChange={(e) => setTGameMin(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500">Rest Min</label>
-                <input type="number" min={0} max={120} value={tRestMin} onChange={(e) => setTRestMin(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-slate-300 text-xs" />
+                <label className="text-[10px] font-bold text-[#585D55]">Rest Min</label>
+                <input type="number" min={0} max={120} value={tRestMin} onChange={(e) => setTRestMin(Number(e.target.value))} className="w-full px-2 py-1.5 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
               </div>
             </div>
-            <input type="text" value={tTimeLabel} onChange={(e) => setTTimeLabel(e.target.value)} placeholder="Time Control (e.g. 10+5)" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <input type="text" value={tVenue} onChange={(e) => setTVenue(e.target.value)} placeholder="Venue" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+            <input type="text" value={tTimeLabel} onChange={(e) => setTTimeLabel(e.target.value)} placeholder="Time Control (e.g. 10+5)" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+            <input type="text" value={tVenue} onChange={(e) => setTVenue(e.target.value)} placeholder="Venue" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold">
               Publish Tournament
             </button>
           </form>
 
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
-            <h2 className="font-display font-bold text-xl text-slate-900">Manage Tournaments & Entries</h2>
+          <div className="lg:col-span-7 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-4">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Manage Tournaments &amp; Entries</h2>
             {tournaments.map((t) => (
-              <div key={t.id} className="p-4 rounded-2xl border border-slate-200 space-y-2">
+              <div key={t.id} className="p-4 rounded-2xl border border-[#D9D2C3] bg-[#F5F2EA]/50 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <p className="font-display font-bold text-sm text-slate-900">{t.title}</p>
-                    <p className="text-xs text-slate-500">{t.startDate} · {t.format}</p>
+                    <p className="font-display font-bold text-sm text-[#263C32]">{t.title}</p>
+                    <p className="text-xs text-[#585D55]">{t.startDate} · {t.format}</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
@@ -697,7 +714,7 @@ export const AdminPage: React.FC = () => {
                         });
                         await loadAllAdminData();
                       }}
-                      className="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                      className="px-2.5 py-1.5 rounded-xl border border-[#D9D2C3] text-xs font-bold bg-white"
                     >
                       <option value="upcoming">Upcoming</option>
                       <option value="active">Active</option>
@@ -706,19 +723,19 @@ export const AdminPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => loadTournEntries(t.id)}
-                      className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                      className="px-3 py-1.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold"
                     >
                       Entries
                     </button>
                   </div>
                 </div>
                 {selectedTournId === t.id && (
-                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                  <div className="pt-2 border-t border-[#D9D2C3] space-y-2">
                     {tournEntries.length === 0 ? (
-                      <p className="text-xs text-slate-500">No entries yet.</p>
+                      <p className="text-xs text-[#585D55]">No entries yet.</p>
                     ) : (
                       tournEntries.map((ent) => (
-                        <div key={ent.uid} className="flex items-center justify-between text-xs bg-slate-50 p-2 rounded-xl">
+                        <div key={ent.uid} className="flex items-center justify-between text-xs bg-[#EAE5D9]/65 p-2.5 rounded-xl">
                           <span><strong>{ent.displayName}</strong> ({ent.grade}) · Score: {ent.score}</span>
                           <div className="flex items-center gap-2">
                             <button
@@ -729,7 +746,7 @@ export const AdminPage: React.FC = () => {
                                 });
                                 await loadTournEntries(t.id);
                               }}
-                              className={`px-2.5 py-1 rounded-lg font-bold ${ent.approved ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-slate-950'}`}
+                              className={`px-2.5 py-1 rounded-lg font-bold ${ent.approved ? 'bg-[#263C32] text-[#F5F2EA]' : 'bg-[#C6A56B] text-[#1A2B23]'}`}
                             >
                               {ent.approved ? 'Approved' : 'Approve Entry'}
                             </button>
@@ -741,7 +758,7 @@ export const AdminPage: React.FC = () => {
                                 });
                                 await loadTournEntries(t.id);
                               }}
-                              className="px-2 py-1 rounded-lg bg-blue-600 text-white font-bold"
+                              className="px-2 py-1 rounded-lg bg-[#86664D] text-[#F5F2EA] font-bold"
                             >
                               +1 Pt
                             </button>
@@ -760,55 +777,55 @@ export const AdminPage: React.FC = () => {
       {/* 4. HOMEWORK & COACHES */}
       {adminTab === 'homework' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <form onSubmit={handleCreateHomework} className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-            <h2 className="font-display font-bold text-xl text-slate-900">Assign Homework Task</h2>
-            <input type="text" required value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} placeholder="Title (e.g. Back Rank Mate Exercise)" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <select value={hwType} onChange={(e) => setHwType(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+          <form onSubmit={handleCreateHomework} className="lg:col-span-5 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Assign Homework Task</h2>
+            <input type="text" required value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} placeholder="Title (e.g. Back Rank Mate Exercise)" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm" />
+            <select value={hwType} onChange={(e) => setHwType(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs bg-white">
               <option value="tactic">Tactical Puzzle</option>
               <option value="opening">Opening Line</option>
               <option value="position">Position Study</option>
               <option value="analysis">Game Analysis</option>
             </select>
-            <input type="text" required value={hwFen} onChange={(e) => setHwFen(e.target.value)} placeholder="FEN Position" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
-            <input type="date" value={hwDueDate} onChange={(e) => setHwDueDate(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <textarea rows={2} value={hwDesc} onChange={(e) => setHwDesc(e.target.value)} placeholder="Instructions for students..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+            <input type="text" required value={hwFen} onChange={(e) => setHwFen(e.target.value)} placeholder="FEN Position" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs font-mono" />
+            <input type="date" value={hwDueDate} onChange={(e) => setHwDueDate(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+            <textarea rows={2} value={hwDesc} onChange={(e) => setHwDesc(e.target.value)} placeholder="Instructions for students..." className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold">
               Assign to Club Students
             </button>
           </form>
 
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-            <h2 className="font-display font-bold text-xl text-slate-900">Review Homework Submissions</h2>
+          <div className="lg:col-span-7 bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Review Homework Submissions</h2>
             {homeworkList.map((hw) => (
-              <div key={hw.id} className="p-4 rounded-2xl border border-slate-200 space-y-2">
+              <div key={hw.id} className="p-4 rounded-2xl border border-[#D9D2C3] space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-sm text-slate-900">{hw.title}</p>
-                    <p className="text-xs text-slate-500">Due {hw.dueDate}</p>
+                    <p className="font-bold text-sm text-[#263C32]">{hw.title}</p>
+                    <p className="text-xs text-[#585D55]">Due {hw.dueDate}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => loadHwSubmissions(hw.id)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold"
+                    className="px-3 py-1.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold"
                   >
                     View Submissions
                   </button>
                 </div>
                 {selectedHwId === hw.id && (
-                  <div className="pt-2 border-t border-slate-100 space-y-2">
+                  <div className="pt-2 border-t border-[#D9D2C3] space-y-2">
                     {hwSubmissions.length === 0 ? (
-                      <p className="text-xs text-slate-500">No student submissions yet.</p>
+                      <p className="text-xs text-[#585D55]">No student submissions yet.</p>
                     ) : (
                       hwSubmissions.map((sub) => (
-                        <div key={sub.uid} className="p-3 rounded-xl bg-slate-50 text-xs flex items-center justify-between gap-2">
+                        <div key={sub.uid} className="p-3 rounded-xl bg-[#EAE5D9]/65 text-xs flex items-center justify-between gap-2">
                           <div>
-                            <p className="font-bold">{sub.studentName} · Move: <span className="font-mono text-blue-700">{sub.moveOrPgn}</span></p>
-                            {sub.notes && <p className="text-slate-600">{sub.notes}</p>}
+                            <p className="font-bold text-[#263C32]">{sub.studentName} · Move: <span className="font-mono text-[#86664D]">{sub.moveOrPgn}</span></p>
+                            {sub.notes && <p className="text-[#585D55]">{sub.notes}</p>}
                           </div>
                           <button
                             type="button"
                             onClick={() => handleGradeSubmission(hw.id, sub, 100, 'Accurate calculation and clean notes!')}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold"
+                            className="px-3 py-1.5 rounded-lg bg-[#263C32] text-[#F5F2EA] font-bold"
                           >
                             {sub.status === 'reviewed' ? `Graded (${sub.score})` : 'Mark Reviewed (100)'}
                           </button>
@@ -826,40 +843,40 @@ export const AdminPage: React.FC = () => {
       {/* 5. ANNOUNCEMENTS & PHYSICAL OTB LOGS */}
       {adminTab === 'announcements' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <form onSubmit={handlePublishAnnouncement} className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-            <h2 className="font-display font-bold text-xl text-slate-900">Publish Club Announcement</h2>
-            <input type="text" required value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} placeholder="Announcement Headline" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <select value={annCat} onChange={(e) => setAnnCat(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+          <form onSubmit={handlePublishAnnouncement} className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Publish Club Announcement</h2>
+            <input type="text" required value={annTitle} onChange={(e) => setAnnTitle(e.target.value)} placeholder="Announcement Headline" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm" />
+            <select value={annCat} onChange={(e) => setAnnCat(e.target.value as any)} className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] text-xs bg-white">
               <option value="club">General Club Update</option>
               <option value="tournament">Tournament Notice</option>
               <option value="physical_meet">Evening Physical Meet</option>
               <option value="academy">Academy Update</option>
             </select>
-            <textarea rows={3} required value={annBody} onChange={(e) => setAnnBody(e.target.value)} placeholder="Announcement details..." className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold">
+            <textarea rows={3} required value={annBody} onChange={(e) => setAnnBody(e.target.value)} placeholder="Announcement details..." className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm" />
+            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-[#C6A56B] text-[#1A2B23] text-xs font-bold shadow-[0_3px_0_#86664D]">
               Publish to Club Bulletin
             </button>
           </form>
 
-          <form onSubmit={handleLogPhysicalRecord} className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-            <h2 className="font-display font-bold text-xl text-slate-900">Log Physical Club Session / OTB Result</h2>
+          <form onSubmit={handleLogPhysicalRecord} className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+            <h2 className="font-display font-bold text-xl text-[#263C32]">Log Physical Club Session / OTB Result</h2>
             <div className="grid grid-cols-2 gap-2">
-              <input type="date" value={physDate} onChange={(e) => setPhysDate(e.target.value)} className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input type="number" min={0} max={500} value={physAttendees} onChange={(e) => setPhysAttendees(Number(e.target.value))} placeholder="Attendees" className="px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              <input type="date" value={physDate} onChange={(e) => setPhysDate(e.target.value)} className="px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+              <input type="number" min={0} max={500} value={physAttendees} onChange={(e) => setPhysAttendees(Number(e.target.value))} placeholder="Attendees" className="px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
             </div>
-            <input type="text" required value={physTopic} onChange={(e) => setPhysTopic(e.target.value)} placeholder="Session Topic or OTB Event" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" required value={physTopic} onChange={(e) => setPhysTopic(e.target.value)} placeholder="Session Topic or OTB Event" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-sm" />
             <div className="grid grid-cols-3 gap-2">
-              <input type="text" value={physWhite} onChange={(e) => setPhysWhite(e.target.value)} placeholder="White (if OTB)" className="px-2 py-2 rounded-xl border border-slate-300 text-xs" />
-              <input type="text" value={physBlack} onChange={(e) => setPhysBlack(e.target.value)} placeholder="Black (if OTB)" className="px-2 py-2 rounded-xl border border-slate-300 text-xs" />
-              <select value={physResult} onChange={(e) => setPhysResult(e.target.value as any)} className="px-2 py-2 rounded-xl border border-slate-300 text-xs bg-white">
+              <input type="text" value={physWhite} onChange={(e) => setPhysWhite(e.target.value)} placeholder="White (if OTB)" className="px-2 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+              <input type="text" value={physBlack} onChange={(e) => setPhysBlack(e.target.value)} placeholder="Black (if OTB)" className="px-2 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+              <select value={physResult} onChange={(e) => setPhysResult(e.target.value as any)} className="px-2 py-2 rounded-xl border border-[#D9D2C3] text-xs bg-white">
                 <option value="session">Attendance Session</option>
                 <option value="1-0">1-0</option>
                 <option value="0-1">0-1</option>
                 <option value="1/2-1/2">1/2-1/2</option>
               </select>
             </div>
-            <input type="text" value={physNotes} onChange={(e) => setPhysNotes(e.target.value)} placeholder="Optional session notes" className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">
+            <input type="text" value={physNotes} onChange={(e) => setPhysNotes(e.target.value)} placeholder="Optional session notes" className="w-full px-3 py-2 rounded-xl border border-[#D9D2C3] bg-white text-xs" />
+            <button type="submit" className="btn-tactile w-full py-2.5 rounded-xl bg-[#263C32] text-[#F5F2EA] text-xs font-bold">
               Save Physical Record
             </button>
           </form>
@@ -868,20 +885,20 @@ export const AdminPage: React.FC = () => {
 
       {/* 6. SECURITY & AUDIT LOGS */}
       {adminTab === 'audit' && (
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
-          <h2 className="font-display font-bold text-xl text-slate-900">Security & Moderation Audit Logs</h2>
+        <div className="bg-[#FAF8F3] rounded-3xl border border-[#D9D2C3] shadow-sm p-6 space-y-3">
+          <h2 className="font-display font-bold text-xl text-[#263C32]">Security &amp; Moderation Audit Logs</h2>
           {auditLogs.length === 0 ? (
-            <p className="text-xs text-slate-500 py-4">No audit actions logged yet.</p>
+            <p className="text-xs text-[#585D55] py-4">No audit actions logged yet.</p>
           ) : (
-            <div className="divide-y divide-slate-100 text-xs">
+            <div className="divide-y divide-[#D9D2C3]/60 text-xs">
               {auditLogs.map((log) => (
                 <div key={log.id} className="py-2.5 flex items-center justify-between gap-3">
                   <div>
-                    <span className="font-mono font-bold text-blue-700 mr-2">{log.action}</span>
-                    <span className="font-semibold text-slate-900">{log.actorName}</span>
-                    <p className="text-slate-600 mt-0.5">{log.details}</p>
+                    <span className="font-mono font-bold text-[#86664D] mr-2">{log.action}</span>
+                    <span className="font-semibold text-[#263C32]">{log.actorName}</span>
+                    <p className="text-[#585D55] mt-0.5">{log.details}</p>
                   </div>
-                  <span className="font-mono text-slate-400 shrink-0">{log.target}</span>
+                  <span className="font-mono text-[#585D55] shrink-0">{log.target}</span>
                 </div>
               ))}
             </div>

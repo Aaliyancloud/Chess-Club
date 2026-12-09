@@ -26,23 +26,23 @@ const PIECE_VALUES: Record<PieceSymbol, number> = {
 };
 
 const THEMES = {
-  cobalt: {
-    light: 'bg-[#F0F4FA]',
-    dark: 'bg-[#5B7CB3]',
-    coordLight: 'text-[#5B7CB3]',
-    coordDark: 'text-[#F0F4FA]',
+  walnut: {
+    light: 'bg-[#EFE8D8]',
+    dark: 'bg-[#86664D]',
+    coordLight: 'text-[#86664D]',
+    coordDark: 'text-[#EFE8D8]',
   },
   emerald: {
-    light: 'bg-[#EEEED2]',
-    dark: 'bg-[#769656]',
-    coordLight: 'text-[#769656]',
-    coordDark: 'text-[#EEEED2]',
+    light: 'bg-[#F2EFE5]',
+    dark: 'bg-[#3B5949]',
+    coordLight: 'text-[#3B5949]',
+    coordDark: 'text-[#F2EFE5]',
   },
-  walnut: {
-    light: 'bg-[#F3DEC0]',
-    dark: 'bg-[#B58863]',
-    coordLight: 'text-[#8C5E3C]',
-    coordDark: 'text-[#F3DEC0]',
+  cobalt: {
+    light: 'bg-[#EAE7DF]',
+    dark: 'bg-[#4B5860]',
+    coordLight: 'text-[#4B5860]',
+    coordDark: 'text-[#EAE7DF]',
   },
 };
 
@@ -53,7 +53,7 @@ export const Board2D: React.FC<Board2DProps> = ({
   allowedColor = 'both',
   lastMove = null,
   highlightSquares = [],
-  boardTheme = 'cobalt',
+  boardTheme = 'walnut',
   onMove,
 }) => {
   const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
@@ -191,7 +191,7 @@ export const Board2D: React.FC<Board2DProps> = ({
   return (
     <div className="w-full max-w-[540px] mx-auto select-none">
       {/* Top Captured Tray */}
-      <div className="flex items-center justify-between min-h-[28px] px-1 mb-1.5 text-xs text-slate-600">
+      <div className="flex items-center justify-between min-h-[28px] px-1 mb-1.5 text-xs text-[#585D55]">
         <div className="flex items-center gap-0.5 flex-wrap">
           {topCaptured.map((t, i) => (
             <div key={i} className="w-4 h-4">
@@ -199,16 +199,16 @@ export const Board2D: React.FC<Board2DProps> = ({
             </div>
           ))}
           {topLead > 0 && (
-            <span className="ml-1.5 font-mono font-semibold text-slate-700 tabular-nums">+{topLead}</span>
+            <span className="ml-1.5 font-mono font-semibold text-[#263C32] tabular-nums">+{topLead}</span>
           )}
         </div>
         {inCheckTurn === topColor && (
-          <span className="font-semibold text-rose-600">Check</span>
+          <span className="font-semibold text-[#A33B2E]">Check</span>
         )}
       </div>
 
       {/* 8x8 Board */}
-      <div className="relative aspect-square w-full rounded-2xl overflow-hidden shadow-md border-4 border-slate-800/90 bg-slate-800">
+      <div className="relative aspect-square w-full rounded-xl overflow-hidden shadow-md border-4 border-[#263C32] bg-[#263C32]">
         <div className="grid grid-cols-8 grid-rows-8 w-full h-full">
           {orderedRanks.map((rank, rIdx) =>
             orderedFiles.map((file, fIdx) => {
@@ -231,7 +231,7 @@ export const Board2D: React.FC<Board2DProps> = ({
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => handleDrop(e, sq)}
                   aria-label={`Square ${sq}${piece ? ` ${piece.color === 'w' ? 'White' : 'Black'} ${piece.type}` : ''}`}
-                  className={`relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 transition-colors duration-100 ${
+                  className={`relative flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A56B] transition-colors duration-100 ${
                     isLight ? palette.light : palette.dark
                   }`}
                 >
@@ -239,15 +239,15 @@ export const Board2D: React.FC<Board2DProps> = ({
                   {(isLast || isSelected) && (
                     <span
                       className={`absolute inset-0 pointer-events-none ${
-                        isSelected ? 'bg-amber-400/55' : 'bg-amber-300/40'
+                        isSelected ? 'bg-[#C6A56B]/55' : 'bg-[#C6A56B]/35'
                       }`}
                     />
                   )}
                   {isCustomHighlight && (
-                    <span className="absolute inset-0 pointer-events-none ring-2 ring-inset ring-emerald-500 bg-emerald-400/20" />
+                    <span className="absolute inset-0 pointer-events-none ring-2 ring-inset ring-[#263C32] bg-[#9EAA91]/40" />
                   )}
                   {isKingInCheck && (
-                    <span className="absolute inset-0 pointer-events-none bg-rose-500/55" />
+                    <span className="absolute inset-0 pointer-events-none bg-[#A33B2E]/55" />
                   )}
 
                   {/* Coordinates */}
@@ -285,10 +285,10 @@ export const Board2D: React.FC<Board2DProps> = ({
 
                   {/* Legal Move Indicator */}
                   {legalTarget && !legalTarget.isCapture && (
-                    <span className="relative z-20 w-[28%] h-[28%] rounded-full bg-slate-900/25 pointer-events-none" />
+                    <span className="relative z-20 w-[26%] h-[26%] rounded-full bg-[#263C32]/35 pointer-events-none" />
                   )}
                   {legalTarget && legalTarget.isCapture && (
-                    <span className="absolute inset-[6%] rounded-full border-[4px] border-slate-900/30 z-20 pointer-events-none" />
+                    <span className="absolute inset-[7%] rounded-full border-[3.5px] border-[#263C32]/40 z-20 pointer-events-none" />
                   )}
                 </button>
               );
@@ -298,9 +298,9 @@ export const Board2D: React.FC<Board2DProps> = ({
 
         {/* Pawn Promotion Picker Modal */}
         {pendingPromo && (
-          <div className="absolute inset-0 z-30 bg-slate-900/60 flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl p-4 shadow-xl border border-slate-200 text-center">
-              <p className="text-sm font-bold text-slate-900 mb-3">Promote Pawn To</p>
+          <div className="absolute inset-0 z-30 bg-[#1A2B23]/70 flex items-center justify-center p-4">
+            <div className="bg-[#FAF8F3] rounded-2xl p-4 shadow-xl border border-[#D9D2C3] text-center">
+              <p className="font-display text-sm font-bold text-[#263C32] mb-3">Promote Pawn To</p>
               <div className="flex items-center gap-2">
                 {(['q', 'r', 'b', 'n'] as PieceSymbol[]).map((pType) => (
                   <button
@@ -311,7 +311,7 @@ export const Board2D: React.FC<Board2DProps> = ({
                       setPendingPromo(null);
                       setSelectedSquare(null);
                     }}
-                    className="w-14 h-14 p-2 rounded-xl border border-slate-200 hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                    className="w-14 h-14 p-2 rounded-xl border border-[#D9D2C3] hover:border-[#C6A56B] hover:bg-[#EAE5D9] transition-colors"
                     aria-label={`Promote to ${pType}`}
                   >
                     <ChessPieceSvg type={pType} color={chess.turn()} />
@@ -324,7 +324,7 @@ export const Board2D: React.FC<Board2DProps> = ({
       </div>
 
       {/* Bottom Captured Tray */}
-      <div className="flex items-center justify-between min-h-[28px] px-1 mt-1.5 text-xs text-slate-600">
+      <div className="flex items-center justify-between min-h-[28px] px-1 mt-1.5 text-xs text-[#585D55]">
         <div className="flex items-center gap-0.5 flex-wrap">
           {bottomCaptured.map((t, i) => (
             <div key={i} className="w-4 h-4">

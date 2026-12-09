@@ -99,12 +99,53 @@ function checkRateLimit(key: string, maxRequests = 15, windowMs = 60_000): boole
   return true;
 }
 
-async function verifyBearerHeader(authHeader?: string) {
+const FIRESTORE_DB_ID = firebaseConfig.firestoreDatabaseId || '(default)';
+const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${encodeURIComponent(FIRESTORE_DB_ID)}/documents`;
+const PRIMARY_ADMIN_EMAIL = 'aaliyanawan.56@gmail.com';
+
+interface FirestoreDoc {
+  name: string;
+  fields?: Record<string, any>;
+}
+
+async function fetchFirestoreDoc(docPath: string, idToken: string): Promise<FirestoreDoc | null> {
+  try {
+    const res = await fetch(`${FIRESTORE_BASE}/${docPath}`, {
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as FirestoreDoc;
+  } catch {
+    return null;
+  }
+}
+
+function fsString(fields: Record<string, any> | undefined, key: string, fallback = ''): string {
+  const val = fields?.[key];
+  if (val && typeof val.stringValue === 'string') return val.stringValue;
+  return fallback;
+}
+
+function fsNumber(fields: Record<string, any> | undefined, key: string, fallback: number): number {
+  const val = fields?.[key];
+  if (!val) return fallback;
+  if (typeof val.doubleValue === 'number' && Number.isFinite(val.doubleValue)) return val.doubleValue;
+  if (typeof val.integerValue === 'string' || typeof val.integerValue === 'number') {
+    const parsed = Number(val.integerValue);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+}
+
+async function verifyBearerToken(authHeader?: string) {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   const token = authHeader.slice(7).trim();
   if (!token) return null;
   try {
-    return await adminAuth.verifyIdToken(token);
+    const decoded = await adminAuth.verifyIdToken(token);
+    return { decoded, token };
   } catch {
     return null;
   }
@@ -300,16 +341,50 @@ async function startServer() {
 
       if (msg.type === 'auth') {
         try {
-          const decoded = await adminAuth.verifyIdToken(String(msg.token || ''));
-          const profile = msg.profile || {};
-          const userInfo: PlayerInfo = {
-            uid: decoded.uid,
-            displayName: String(profile.displayName || decoded.name || 'Club Student').slice(0, 60),
-            elo: Number(profile.elo) || 1200,
-            rd: Number(profile.rd) || 350,
-            vol: Number(profile.vol) || 0.06,
-            grade: String(profile.grade || 'Student').slice(0, 32),
-          };
+          const token = String(msg.token || '').trim();
+          if (!token) {
+            ws.send(JSON.stringify({ type: 'auth:error', error: 'Missing authentication token.' }));
+            return;
+          }
+          const decoded = await adminAuth.verifyIdToken(token);
+          const isPrimaryAdmin =
+            decoded.email === PRIMARY_ADMIN_EMAIL && decoded.email_verified === true;
+
+          if (!decoded.email_verified) {
+            ws.send(JSON.stringify({ type: 'auth:error', error: 'Verified school Google account required.' }));
+            return;
+          }
+
+          const memberDoc = await fetchFirestoreDoc(`members/${encodeURIComponent(decoded.uid)}`, token);
+          if (memberDoc) {
+            const memberStatus = fsString(memberDoc.fields, 'status');
+            if (memberStatus !== 'approved') {
+              ws.send(JSON.stringify({ type: 'auth:error', error: 'Approved club membership required for live multiplayer.' }));
+              return;
+            }
+          } else if (!isPrimaryAdmin) {
+            ws.send(JSON.stringify({ type: 'auth:error', error: 'Approved club membership required for live multiplayer.' }));
+            return;
+          }
+
+          const userInfo: PlayerInfo = memberDoc
+            ? {
+                uid: decoded.uid,
+                displayName: fsString(memberDoc.fields, 'displayName', decoded.name || 'Club Student').slice(0, 60),
+                elo: fsNumber(memberDoc.fields, 'elo', 1200),
+                rd: fsNumber(memberDoc.fields, 'ratingRd', 350),
+                vol: fsNumber(memberDoc.fields, 'ratingVol', 0.06),
+                grade: fsString(memberDoc.fields, 'grade', 'Student').slice(0, 32),
+              }
+            : {
+                uid: decoded.uid,
+                displayName: String(decoded.name || 'Aaliyan Awan').slice(0, 60),
+                elo: 1500,
+                rd: 200,
+                vol: 0.06,
+                grade: 'President',
+              };
+
           ws.uid = decoded.uid;
           ws.user = userInfo;
 
@@ -682,9 +757,9 @@ async function startServer() {
   // 2. Stockfish + Gemini AI Chess Coach analysis
   app.post('/api/coach/analyze', async (req, res) => {
     try {
-      const verifiedUser = await verifyBearerHeader(req.headers.authorization);
-      const rateKey = verifiedUser?.uid || req.ip || 'anonymous';
-      const limit = verifiedUser ? 20 : 8;
+      const authResult = await verifyBearerToken(req.headers.authorization);
+      const rateKey = authResult?.decoded.uid || req.ip || 'anonymous';
+      const limit = authResult ? 20 : 8;
       if (!checkRateLimit(rateKey, limit, 60_000)) {
         res.status(429).json({
           error: 'Rate limit reached. Please wait a moment before asking the AI Coach again.',
@@ -776,8 +851,8 @@ Student question: ${question || 'Explain this position, the best plan, and what 
 
   // 3. Server-side Glicko-2 preview / verification endpoint for rated games
   app.post('/api/ratings/calculate', async (req, res) => {
-    const verifiedUser = await verifyBearerHeader(req.headers.authorization);
-    if (!verifiedUser) {
+    const authResult = await verifyBearerToken(req.headers.authorization);
+    if (!authResult) {
       res.status(401).json({ error: 'Authentication required.' });
       return;
     }
@@ -802,17 +877,36 @@ Student question: ${question || 'Explain this position, the best plan, and what 
 
   // 4. Protected server-side Admin health/RBAC verification route
   app.get('/api/admin/verify', async (req, res) => {
-    const verifiedUser = await verifyBearerHeader(req.headers.authorization);
-    if (!verifiedUser) {
+    const authResult = await verifyBearerToken(req.headers.authorization);
+    if (!authResult) {
       res.status(401).json({ authorized: false, error: 'Missing or invalid token.' });
       return;
     }
+    const { decoded, token } = authResult;
     const isPrimaryAdmin =
-      verifiedUser.email === 'aaliyanawan.56@gmail.com' && verifiedUser.email_verified === true;
+      decoded.email === PRIMARY_ADMIN_EMAIL && decoded.email_verified === true;
+
+    let isAuthorizedAdmin = isPrimaryAdmin;
+    if (!isAuthorizedAdmin && decoded.email_verified === true) {
+      const [adminDoc, memberDoc] = await Promise.all([
+        fetchFirestoreDoc(`admins/${encodeURIComponent(decoded.uid)}`, token),
+        fetchFirestoreDoc(`members/${encodeURIComponent(decoded.uid)}`, token),
+      ]);
+      const memberRole = fsString(memberDoc?.fields, 'role');
+      const memberStatus = fsString(memberDoc?.fields, 'status');
+      isAuthorizedAdmin =
+        Boolean(adminDoc) || (memberRole === 'admin' && memberStatus === 'approved');
+    }
+
+    if (!isAuthorizedAdmin) {
+      res.status(403).json({ authorized: false, error: 'Admin privileges required.' });
+      return;
+    }
+
     res.json({
       authorized: true,
-      uid: verifiedUser.uid,
-      email: verifiedUser.email,
+      uid: decoded.uid,
+      email: decoded.email,
       isBootstrappedAdmin: isPrimaryAdmin,
       onlineCount: onlineUsers.size,
       activeRoomsCount: Array.from(rooms.values()).filter((r) => r.status === 'active').length,
