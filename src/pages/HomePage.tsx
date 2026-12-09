@@ -22,6 +22,7 @@ import { db } from '../firebase';
 import { MemberPublicProfile, TournamentRecord, AnnouncementRecord } from '../types/club';
 import { Board2D } from '../components/chess/Board2D';
 import { HeroArena3D } from '../components/home/HeroArena3D';
+import { HorizontalPawnStory } from '../components/home/HorizontalPawnStory';
 import { PieceMasteryShowcase } from '../components/home/PieceMasteryShowcase';
 import { VERIFIED_PUZZLES } from '../data/puzzles';
 import { ACADEMY_LESSONS } from '../data/lessons';
@@ -417,6 +418,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate, onOpenAuthModal 
           </div>
         </motion.section>
       )}
+
+      {/* Cinematic Horizontal Scroll Pawn Journey Storytelling */}
+      <HorizontalPawnStory onNavigate={(sec) => onNavigate(sec)} />
 
       {/* Three Interactive Discovery Cards: Daily Puzzle + Academy Path + AI Coach */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-3 gap-6">

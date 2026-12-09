@@ -1,10 +1,12 @@
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
-import { createRequire } from 'module';
+import path from 'path';
 import readline from 'readline';
+import { fileURLToPath } from 'url';
 import { Chess } from 'chess.js';
 
-const require = createRequire(import.meta.url);
-const stockfishPkg = require('stockfish');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ENGINE_PATH = path.resolve(__dirname, '../public/stockfish/stockfish-19-lite-single.js');
 
 export interface EngineLine {
   multipv: number;
@@ -78,10 +80,8 @@ class StockfishService {
         };
       }
 
-      const enginePath: string = stockfishPkg.findEngine('lite-single');
-
       return new Promise<StockfishAnalysisResult>((resolve, reject) => {
-        const child: ChildProcessWithoutNullStreams = spawn(process.execPath, [enginePath], {
+        const child: ChildProcessWithoutNullStreams = spawn(process.execPath, [ENGINE_PATH], {
           stdio: ['pipe', 'pipe', 'pipe'],
         });
 

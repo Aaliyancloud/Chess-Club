@@ -19,6 +19,7 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { ChessEmblem } from './ChessEmblem';
 
 export type NavSection =
   | 'home'
@@ -120,14 +121,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none min-w-0"
           >
-            <img
-              src="/assets/aistudio/Screenshot_2026-12-09_185659_af99de9c.png"
-              alt="IBA Public School Sukkur Crest"
-              className="h-9 w-auto rounded-lg object-contain border border-[#D9D2C3] bg-white p-0.5 shadow-2xs group-hover:scale-105 transition-transform shrink-0"
-            />
+            <ChessEmblem size={38} className="shrink-0 group-hover:scale-105 transition-transform" />
             <div className="leading-tight whitespace-nowrap">
               <span className="font-display font-bold text-xs sm:text-sm text-[#263C32] block">
-                IBA Sukkur
+                IBA Public School Sukkur
               </span>
               <span className="text-[10px] sm:text-[11px] font-semibold text-[#86664D] block">
                 Evening Chess Club
