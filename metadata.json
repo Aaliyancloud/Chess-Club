@@ -1,0 +1,6 @@
+{
+  "name": "IBA Public School Sukkur | Evening Chess Club",
+  "description": "Official interactive chess-learning universe, real-time 2D & 3D chess arena, academy, daily puzzles, AI chess coach, and tournament hub for IBA Public School Sukkur Evening Chess Club.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

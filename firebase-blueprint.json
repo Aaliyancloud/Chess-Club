@@ -1,0 +1,314 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified club administrator record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "roleTitle", "createdAt"]
+    },
+    "MemberPublicProfile": {
+      "title": "MemberPublicProfile",
+      "description": "Public-safe club member profile without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grade": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "section": { "type": "string", "maxLength": 16 },
+        "role": { "type": "string", "enum": ["student", "coach", "admin"] },
+        "status": { "type": "string", "enum": ["approved", "suspended"] },
+        "elo": { "type": "number" },
+        "blitzElo": { "type": "number" },
+        "rapidElo": { "type": "number" },
+        "classicalElo": { "type": "number" },
+        "ratingRd": { "type": "number" },
+        "ratingVol": { "type": "number" },
+        "gamesPlayed": { "type": "number" },
+        "wins": { "type": "number" },
+        "losses": { "type": "number" },
+        "draws": { "type": "number" },
+        "xp": { "type": "number" },
+        "streak": { "type": "number" },
+        "puzzlesSolved": { "type": "number" },
+        "puzzleStreak": { "type": "number" },
+        "lessonsCompleted": { "type": "array" },
+        "openingsCompleted": { "type": "array" },
+        "achievements": { "type": "array" },
+        "avatarAccent": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "grade", "role", "status", "elo", "ratingRd", "gamesPlayed", "xp", "streak", "puzzlesSolved", "createdAt", "updatedAt"]
+    },
+    "MemberPrivateInfo": {
+      "title": "MemberPrivateInfo",
+      "description": "PII-isolated private student record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "rollNumber": { "type": "string", "maxLength": 40 },
+        "notifyDailyPuzzle": { "type": "boolean" },
+        "notifyFriendRequests": { "type": "boolean" },
+        "notifyMatches": { "type": "boolean" },
+        "notifyTournaments": { "type": "boolean" },
+        "notifyHomework": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "rollNumber", "updatedAt"]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Student application awaiting manual admin verification",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 200 },
+        "rollNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "grade": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "section": { "type": "string", "maxLength": 16 },
+        "experience": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "motivation": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNote": { "type": "string", "maxLength": 250 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "rollNumber", "grade", "experience", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request or accepted friendship between two club students",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "maxLength": 80 },
+        "recipientName": { "type": "string", "maxLength": 80 },
+        "participants": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requesterUid", "recipientUid", "requesterName", "recipientName", "participants", "status", "createdAt", "updatedAt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "School chess club tournament configuration",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "format": { "type": "string", "enum": ["swiss", "knockout", "round_robin", "class_vs_class"] },
+        "durationType": { "type": "string", "enum": ["one_day", "two_days", "three_days", "custom"] },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "roundsCount": { "type": "number" },
+        "timeControlLabel": { "type": "string", "maxLength": 40 },
+        "gameDurationMinutes": { "type": "number" },
+        "restMinutes": { "type": "number" },
+        "venue": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["upcoming", "active", "completed"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "format", "durationType", "startDate", "endDate", "roundsCount", "timeControlLabel", "gameDurationMinutes", "restMinutes", "venue", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TournamentEntry": {
+      "title": "TournamentEntry",
+      "description": "Student tournament registration entry",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "grade": { "type": "string", "maxLength": 32 },
+        "elo": { "type": "number" },
+        "score": { "type": "number" },
+        "approved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "grade", "elo", "score", "approved", "createdAt"]
+    },
+    "HomeworkAssignment": {
+      "title": "HomeworkAssignment",
+      "description": "Chess homework assigned by verified human coaches",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "taskType": { "type": "string", "enum": ["puzzle", "opening", "tactic", "position", "analysis"] },
+        "fen": { "type": "string", "maxLength": 150 },
+        "expectedMove": { "type": "string", "maxLength": 20 },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "coachUid": { "type": "string", "maxLength": 128 },
+        "coachName": { "type": "string", "maxLength": 80 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "taskType", "fen", "assignedToUid", "coachUid", "coachName", "dueDate", "createdAt"]
+    },
+    "HomeworkSubmission": {
+      "title": "HomeworkSubmission",
+      "description": "Student homework solution and coach feedback",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "maxLength": 80 },
+        "moveOrPgn": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["submitted", "reviewed"] },
+        "feedback": { "type": "string", "maxLength": 500 },
+        "score": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "studentName", "moveOrPgn", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official club announcement",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["club", "tournament", "physical_meet", "academy"] },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "authorName", "authorUid", "createdAt"]
+    },
+    "PhysicalClubRecord": {
+      "title": "PhysicalClubRecord",
+      "description": "Over-the-board attendance and match record at IBA Public School Sukkur",
+      "type": "object",
+      "properties": {
+        "sessionDate": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "maxLength": 120 },
+        "attendeesCount": { "type": "number" },
+        "whiteName": { "type": "string", "maxLength": 80 },
+        "blackName": { "type": "string", "maxLength": 80 },
+        "result": { "type": "string", "enum": ["1-0", "0-1", "1/2-1/2", "session"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionDate", "topic", "attendeesCount", "result", "recordedBy", "createdAt"]
+    },
+    "GameRecord": {
+      "title": "GameRecord",
+      "description": "Completed chess game history",
+      "type": "object",
+      "properties": {
+        "whiteUid": { "type": "string", "maxLength": 128 },
+        "blackUid": { "type": "string", "maxLength": 128 },
+        "participants": { "type": "array" },
+        "whiteName": { "type": "string", "maxLength": 80 },
+        "blackName": { "type": "string", "maxLength": 80 },
+        "mode": { "type": "string", "enum": ["multiplayer", "computer", "friend", "private"] },
+        "timeControl": { "type": "string", "maxLength": 40 },
+        "result": { "type": "string", "enum": ["1-0", "0-1", "1/2-1/2"] },
+        "reason": { "type": "string", "maxLength": 60 },
+        "pgn": { "type": "string", "maxLength": 6000 },
+        "finalFen": { "type": "string", "maxLength": 150 },
+        "movesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["whiteUid", "blackUid", "whiteName", "blackName", "mode", "timeControl", "result", "reason", "pgn", "finalFen", "movesCount", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User notification record",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["daily_puzzle", "friend_request", "match_invite", "tournament", "membership", "achievement", "rating", "homework", "announcement"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "senderUid", "type", "title", "body", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Admin security and audit log entry",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 80 },
+        "action": { "type": "string", "maxLength": 80 },
+        "target": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "action", "target", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Club administrator documents"
+    },
+    "/members/{uid}": {
+      "schema": { "$ref": "#/entities/MemberPublicProfile" },
+      "description": "Approved club member public profiles"
+    },
+    "/members/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/MemberPrivateInfo" },
+      "description": "PII-isolated private student information"
+    },
+    "/applications/{uid}": {
+      "schema": { "$ref": "#/entities/MembershipApplication" },
+      "description": "Pending and reviewed student membership applications"
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Student friendships and friend requests"
+    },
+    "/tournaments/{tournamentId}": {
+      "schema": { "$ref": "#/entities/Tournament" },
+      "description": "School chess club tournaments"
+    },
+    "/tournaments/{tournamentId}/entries/{uid}": {
+      "schema": { "$ref": "#/entities/TournamentEntry" },
+      "description": "Student tournament entries"
+    },
+    "/homework/{homeworkId}": {
+      "schema": { "$ref": "#/entities/HomeworkAssignment" },
+      "description": "Coach-assigned chess homework"
+    },
+    "/homework/{homeworkId}/submissions/{uid}": {
+      "schema": { "$ref": "#/entities/HomeworkSubmission" },
+      "description": "Student homework submissions and feedback"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Club announcements"
+    },
+    "/physical_records/{recordId}": {
+      "schema": { "$ref": "#/entities/PhysicalClubRecord" },
+      "description": "Physical chess club attendance and match records"
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/GameRecord" },
+      "description": "Played match records"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notifications"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Administrative security and action audit trail"
+    }
+  }
+}
